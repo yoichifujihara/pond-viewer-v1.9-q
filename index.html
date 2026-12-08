@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.9-q (APP_BUILD)。
+<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.10-q (APP_BUILD)。
      公開先は pond-viewer-v1.9-q のまま (URL は変えない運用)。 -->
-<meta name="pondatlas-build" content="v1.9.9-q">
+<meta name="pondatlas-build" content="v1.9.10-q">
 <title>ため池防災Webビューア | v1.9-q</title>
 <!-- v1.9-q: 外部 CDN (unpkg) をやめ、MapLibre GL JS 5.24.0 を vendor/ へ同梱した。
      公開サイトの表示を自分たちの管理下に置くため。LICENSE も同梱している。
@@ -573,14 +573,81 @@ body.vm-swipe #swipeBar { display:flex; }
   border:1px solid var(--line); background:rgba(255,255,255,.08); color:var(--fg); cursor:pointer; }
 #swipeBar button[aria-pressed="true"] { background:var(--accent); color:#0b1620; border-color:var(--accent); }
 #topbar button[aria-pressed="true"] { background:var(--accent); color:#0b1620; border-color:var(--accent); }
+
+/* ---- v1.9.10-q: 上部バーが入りきらないときは「メニュー」に畳む (PC でもスマホでも) ------------
+ * 入りきるかは JS (fitTopbar) が測る。畳むと 4 つの枠を縦に並べたパネルになり、右上から開く。
+ * 中の要素は移さない (ID と動作はそのまま)。幅 600px 以下は常に畳む。 */
+#tbMenu { display:flex; align-items:center; gap:12px; }
+#menuBtn { display:none; margin-left:auto; }
+#topbar.compact { overflow:visible; }
+#topbar.compact #menuBtn { display:inline-block; font-size:13px; padding:4px 12px; }
+#topbar.compact #tbMenu { display:none; position:fixed; top:44px; right:0; z-index:35;
+  width:min(380px, 100vw); max-height:calc(100vh - 44px); overflow-y:auto; box-sizing:border-box;
+  flex-direction:column; align-items:stretch; gap:18px; padding:18px 10px 14px;
+  background:var(--bar); border-left:1px solid rgba(255,255,255,.18); border-bottom:1px solid rgba(255,255,255,.18);
+  box-shadow:0 8px 24px rgba(0,0,0,.5); white-space:normal; }
+#topbar.compact.menu-open #tbMenu { display:flex; }
+#topbar.compact .tgrp { height:auto; min-height:35px; flex-wrap:wrap; padding:12px 8px 8px; row-gap:8px; }
+#topbar.compact #q { width:auto; flex:1 1 140px; }
+#topbar.compact label { flex-wrap:wrap; }
+#topbar.compact select { max-width:270px; }
+
+/* ---- v1.9.10-q: 1 画面のとき、左右どちらを見せるか ----------------------------------
+ * 右を見せるときは、重ねてある右の画面 (#paneR) を見えるようにするだけ。地図は作り直さない。
+ * 左の画面の上に出る部品 (測線・明るさ・欠けの表示・ズームと出典) は隠す。 */
+#sideSw { position:absolute; z-index:9; top:8px; left:8px; display:none; align-items:center;
+  max-width:calc(100% - 120px); }
+body.vm-single:not(.vm-swipe) #sideSw { display:flex; }
+#sideSw button { font:inherit; font-size:12px; padding:4px 10px; border:1px solid var(--line);
+  background:rgba(30,42,56,.9); color:#dbe7f3; cursor:pointer; white-space:nowrap; }
+#sideSw button:first-of-type { border-radius:4px 0 0 4px; }
+#sideSw button:last-of-type { border-radius:0 4px 4px 0; border-left:0; }
+#sideSw button[aria-pressed="true"] { background:var(--accent); color:#0b1620; border-color:var(--accent); font-weight:700; }
+#sideSw .bm { margin-left:8px; padding:3px 8px; border-radius:4px; background:rgba(30,42,56,.85);
+  color:#dbe7f3; font-size:12px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+body.vm-single #paneR .pane-label { display:none; }
+body.show-r #paneR { visibility:visible; }
+body.show-r #paneL .overlay, body.show-r #brightL, body.show-r #cgapL,
+body.show-r #paneL .maplibregl-control-container { visibility:hidden; }
+body.vm-single.show-r #paneR .cgap.show { display:flex; }
+
+/* ---- v1.9.10-q: 幅 600px 以下 (スマホの縦持ち) ----------------------------------------
+ * 1 画面 (開いたときは左 = 最新の写真)。池の諸元と水位は下に置き、諸元の細かい所はたたんでおく。
+ * 下のパネルの高さ (--sheet-h) だけ、明るさ・ズーム・出典を上へずらす。 */
+#sheetBtn { display:none; }
+@media (max-width: 600px) {
+  #infoCol { top:auto; bottom:0; left:0; right:0; width:auto; gap:0; z-index:8;
+    max-height:60%; overflow-y:auto; pointer-events:auto; }
+  #infoCol.has-pond, #infoCol:has(#panel-wl.on) { background:rgb(24,26,30); border-top:1px solid var(--line);
+    box-shadow:0 -4px 16px rgba(0,0,0,.35); }
+  #panel-pond, #panel-wl { width:auto; border:0; border-radius:0; box-shadow:none; background:transparent;
+    backdrop-filter:none; }
+  #panel-pond { padding:4px 12px 2px; }
+  #panel-wl { padding:4px 12px 8px; border-top:1px solid var(--line); }
+  #infoCol.has-pond #sheetBtn { display:block; pointer-events:auto; align-self:center; margin:4px 0 0;
+    font:inherit; font-size:12px; padding:3px 18px; border-radius:12px; border:1px solid var(--line);
+    background:rgba(255,255,255,.08); color:var(--fg); cursor:pointer; }
+  #infoCol.collapsed #panel-pond dl, #infoCol.collapsed #panel-pond .plinks { display:none; }
+  #panel-pond .pnav button { padding:5px 12px; }
+  .bright { bottom:calc(var(--sheet-h, 0px) + 60px); }
+  #wrap .maplibregl-ctrl-bottom-right, #wrap .maplibregl-ctrl-bottom-left { bottom:var(--sheet-h, 0px); }
+  #sideSw { max-width:calc(100% - 16px); }
+  #sideSw button { padding:6px 12px; }
+  #statusbar { font-size:11px; padding:3px 8px; gap:2px 10px; }
+  #statusbar .hint { font-size:12px; }
+  #topbar .brand .ver { display:none; }
+  #sharePanel, #filterPanel, #results { width:calc(100vw - 8px); box-sizing:border-box; }
+}
 </style>
 </head>
 <body>
 
 <div id="topbar">
-  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.9-q">GitHub Pages 試験運用版 v1.9-q</span></span>
+  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.10-q">GitHub Pages 試験運用版 v1.9-q</span></span>
   <!-- v1.9.4-q: 機能ごとに枠でまとめた。見出しは案内カード (#intro) の
        「探す / 見比べる / 見やすくする」と同じ。中の要素の ID と動作は変えていない。 -->
+  <!-- v1.9.10-q: 4 つの枠を #tbMenu にまとめた。入りきらないときは「メニュー」から開くパネルになる -->
+  <div id="tbMenu">
   <div class="tgrp" id="tgSearch" role="group" aria-label="探す" data-cap="探す">
     <span id="searchWrap">
       <input id="q" type="search" placeholder="ため池名で検索" autocomplete="off">
@@ -631,15 +698,24 @@ body.vm-swipe #swipeBar { display:flex; }
     <button id="shareBtn" type="button" aria-expanded="false"
             title="いまの画面を再現するリンクと要約文を作る">共有</button>
   </div>
+  </div>
+  <button id="menuBtn" type="button" aria-expanded="false" aria-controls="tbMenu"
+          title="探す・見比べる・見やすくする・共有する">☰ メニュー</button>
 </div>
 
 <div id="wrap">
+  <!-- v1.9.10-q: 1 画面のとき、左右どちらを見せるか -->
+  <div id="sideSw" role="group" aria-label="見せる画面">
+    <button type="button" id="sideL" aria-pressed="true">左</button><button type="button" id="sideR" aria-pressed="false">右</button>
+    <span class="bm" id="sideBm"></span>
+  </div>
   <div class="pane" id="paneL">
     <div class="pane-label" id="paneLabelL"><span class="side">左</span></div>
     <div class="cgap" id="cgapL" role="status" aria-live="polite"><span class="msg"></span><span class="sub"></span><button type="button">もう一度読み込む</button></div>
     <div id="mapL" class="map"></div>
     <div class="overlay" id="ovL"></div>
     <div id="infoCol">
+    <button type="button" id="sheetBtn" aria-expanded="true">諸元をたたむ ▾</button>
     <div id="panel-pond">
       <div class="pname" id="p-name">-</div>
       <div class="paddr" id="p-addr">-</div>
@@ -900,7 +976,7 @@ body.vm-swipe #swipeBar { display:flex; }
 "use strict";
 const T0 = performance.now();
 // 内部の開発版と、画面に出す公開版。公開表記は据え置く運用 (v1.9.2-q 指示 2 節)。
-const APP_BUILD = "v1.9.9-q";
+const APP_BUILD = "v1.9.10-q";
 const APP_PUBLIC_VERSION = "v1.9-q";
 console.log("[v1.6] build " + APP_BUILD + " (公開表記 " + APP_PUBLIC_VERSION + ")");
 
@@ -1319,6 +1395,9 @@ const POND_LINKS = [
 const ANALYTICS_ENDPOINT = "https://pond-viewer.goatcounter.com/count";
 // 送るのはこのホストで開いたときだけ (127.0.0.1・凍結コピー・手元の確認では送らない)。
 const ANALYTICS_HOSTS = ["yoichifujihara.github.io"];
+
+/* v1.9.10-q: スマホの幅。これ以下は 1 画面・上部バーはメニュー・池の諸元と水位は下に置く。 */
+const NARROW_MQ = window.matchMedia("(max-width: 600px)");
 
 /* --- v1.5 から持ち越した定数 (アルゴリズムごと変更しない) ---------------- */
 const CLICK_TOLERANCE_PX = 6;    // クリック点から等高線までの許容距離 [px]
@@ -2092,6 +2171,7 @@ const fmtVal = (v, unit, dec) =>
 
 function renderPondPanel() {
   const el = $("panel-pond");
+  $("infoCol").classList.toggle("has-pond", !!selectedPond);       // v1.9.10-q
   if (!selectedPond) {
     el.style.display = "none";
     $("s-pond").textContent = "未選択";
@@ -2223,6 +2303,9 @@ function renderResults(term) {
   $("qCount").textContent = listing ? total + " 件" : "";
   // position:fixed なので、検索欄の今の位置に合わせる (topbar は横スクロールする)
   box.style.left = Math.round($("q").getBoundingClientRect().left) + "px";
+  if (NARROW_MQ.matches) box.style.left = "4px";      // v1.9.10-q: スマホの幅では画面いっぱい
+  // v1.9.10-q: メニューに畳んでいるときは検索欄の真下へ
+  box.style.top = topbarCompact() ? Math.round($("q").getBoundingClientRect().bottom + 2) + "px" : "";
   if (!listing) { box.style.display = "none"; box.innerHTML = ""; return; }
   const head = '<div class="hd">' + total + ' 件'
     + (filterActive() ? ' (絞り込み中)' : '') + '</div>';
@@ -2360,6 +2443,7 @@ function setFilterOpen(open) {
   if (open) {
     const r = $("filterBtn").getBoundingClientRect();
     panel.style.left = Math.max(4, Math.min(window.innerWidth - 300, Math.round(r.left))) + "px";
+    if (topbarCompact()) { setMenuOpen(false); panel.style.left = Math.max(4, window.innerWidth - 300) + "px"; }
   }
   panel.classList.toggle("open", open);
   $("filterBtn").setAttribute("aria-expanded", String(open));
@@ -2529,6 +2613,55 @@ function stepWaterLevel(dir) {
   setWaterLevel(Math.round(n * step * 100) / 100, { manual: true });
 }
 $("clearWL").onclick = () => setWaterLevel(null);
+
+/* --------------------------------------------------------------------------
+ * v1.9.10-q: 上部バーのメニューと、スマホの下のパネル
+ * -------------------------------------------------------------------------- */
+const topbarCompact = () => $("topbar").classList.contains("compact");
+function setMenuOpen(open) {
+  const on = !!open && topbarCompact();
+  $("topbar").classList.toggle("menu-open", on);
+  $("menuBtn").setAttribute("aria-expanded", String(on));
+}
+/** 上部バーに 4 つの枠が入りきるかを測り、入りきらなければメニューに畳む。幅 600px 以下は常に畳む。 */
+function fitTopbar() {
+  const tb = $("topbar");
+  const open = tb.classList.contains("menu-open");
+  tb.classList.remove("compact", "menu-open");
+  const over = NARROW_MQ.matches || tb.scrollWidth > tb.clientWidth + 1;
+  tb.classList.toggle("compact", over);
+  setMenuOpen(over && open);
+}
+$("menuBtn").onclick = (e) => { e.stopPropagation(); setMenuOpen(!$("topbar").classList.contains("menu-open")); };
+// メニューの外を押したら閉じる (検索候補・絞り込み・共有・外部タイルのダイアログの中は除く)
+document.addEventListener("pointerdown", (e) => {
+  if (!$("topbar").classList.contains("menu-open")) return;
+  if (e.target.closest && e.target.closest("#tbMenu, #menuBtn, #results, #filterPanel, #sharePanel, #tileDlg")) return;
+  setMenuOpen(false);
+}, true);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenuOpen(false); });
+// 検索候補から池を選んだら・外部タイルのダイアログを開いたら、地図が見えるように閉じる
+$("results").addEventListener("click", () => setMenuOpen(false));
+$("tileAddBtn").addEventListener("click", () => setMenuOpen(false));
+window.addEventListener("resize", fitTopbar);
+// 選択肢 (外部タイルの名前など) やボタンの文字が変わると幅が変わる
+new MutationObserver(() => fitTopbar()).observe($("tbMenu"), { childList: true, subtree: true, characterData: true });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTopbar);
+
+/** スマホの下のパネル: 諸元の細かい所をたたむ / 開く。パネルの高さだけ明るさ・ズーム・出典を上へずらす。 */
+function setSheetOpen(open) {
+  $("infoCol").classList.toggle("collapsed", !open);
+  $("sheetBtn").setAttribute("aria-expanded", String(open));
+  $("sheetBtn").textContent = open ? "諸元をたたむ ▾" : "諸元を見る ▴";
+  updateSheetHeight();
+}
+function updateSheetHeight() {
+  const h = NARROW_MQ.matches ? Math.round($("infoCol").getBoundingClientRect().height) : 0;
+  $("wrap").style.setProperty("--sheet-h", h + "px");
+}
+$("sheetBtn").onclick = (e) => { e.stopPropagation(); setSheetOpen($("infoCol").classList.contains("collapsed")); };
+setSheetOpen(!NARROW_MQ.matches);
+if (window.ResizeObserver) new ResizeObserver(updateSheetHeight).observe($("infoCol"));
 $("wlUp").onclick = () => stepWaterLevel(+1);
 $("wlDown").onclick = () => stepWaterLevel(-1);
 // 地図が止まるたびに「線が出ていない」の注意を見直す (ズームを変えると 0.5 m の線は z16 で消える)
@@ -3445,6 +3578,7 @@ function shareState() {
   if (mapR && viewMode === "single") {
     out.push(["view", swipeOn ? "swipe" : "single"]);
     if (swipeOn && swipe.dir === "tb") out.push(["swipe", "tb"]);
+    if (!swipeOn && showR) out.push(["side", "r"]);          // v1.9.10-q: 1 画面で右を見せている
   }
   if (paneL.bright !== BRIGHT_DEFAULT) out.push(["bl", String(paneL.bright)]);
   if (paneR && paneR.bright !== BRIGHT_DEFAULT) out.push(["br", String(paneR.bright)]);
@@ -3472,7 +3606,7 @@ function buildShareText() {
     lines.push("標高データ: " + (wlManual ? DEM_SOURCE_NAME : wlSourceText(wlZoom)));
   }
   if (mapR && viewMode === "single" && !swipeOn) {
-    lines.push("表示: " + basemapTitle(leftBaseKey));
+    lines.push("表示: " + basemapTitle(showR ? rightBaseKey : leftBaseKey));
   } else if (mapR) {
     lines.push("表示: 左 " + basemapTitle(leftBaseKey) + " ／ 右 " + basemapTitle(rightBaseKey));
   } else {
@@ -3494,6 +3628,7 @@ function setShareOpen(open) {
   if (open) {
     const r = $("shareBtn").getBoundingClientRect();
     panel.style.left = Math.max(4, Math.min(window.innerWidth - 348, Math.round(r.left))) + "px";
+    if (topbarCompact()) { setMenuOpen(false); panel.style.left = Math.max(4, window.innerWidth - 348) + "px"; }
     $("shareDone").textContent = "";
     renderSharePanel();
   }
@@ -3673,6 +3808,11 @@ bindBrightness(paneR, "R");
   const m = loadBrightMinimized();
   if (m.L && paneL) paneL.setBrightOpen(false);
   if (m.R && paneR) paneR.setBrightOpen(false);
+  // v1.9.10-q: スマホの幅では地図が狭いので、最初はチップに畳む (次回のための記録は書き換えない)
+  if (NARROW_MQ.matches) for (const S of ["L", "R"]) {
+    $("bright" + S).classList.remove("open");
+    $("brightChip" + S).setAttribute("aria-expanded", "false");
+  }
 })();
 
 /* --------------------------------------------------------------------------
@@ -3906,6 +4046,7 @@ function updatePaneLabels() {
   };
   put("paneLabelL", leftBaseKey);
   if (mapR) put("paneLabelR", rightBaseKey);
+  renderSideSwitch();
 }
 function updateSwipeTags() {
   updatePaneLabels();
@@ -3936,6 +4077,36 @@ function setSwipeDir(dir) {
   updateSwipeTags();
 }
 
+/* v1.9.10-q: 1 画面のとき、左右どちらを見せるか。スワイプ中と 2 画面では使わない (左が基準のまま)。 */
+var showR = false, autoSingle = false;
+function applyShowSide() {
+  const on = !!mapR && showR && viewMode === "single" && !swipeActive();
+  document.body.classList.toggle("show-r", on);
+  renderSideSwitch();
+}
+function renderSideSwitch() {
+  if (!$("sideSw")) return;
+  const kL = basemapKind(leftBaseKey), kR = mapR ? basemapKind(rightBaseKey) : "";
+  const same = !kL || !kR || kL === kR;
+  $("sideL").textContent = same ? "左" : kL;
+  $("sideR").textContent = same ? "右" : kR;
+  $("sideL").title = "左: " + basemapTitle(leftBaseKey);
+  if (mapR) $("sideR").title = "右: " + basemapTitle(rightBaseKey);
+  const r = document.body.classList.contains("show-r");
+  $("sideL").setAttribute("aria-pressed", String(!r));
+  $("sideR").setAttribute("aria-pressed", String(r));
+  $("sideBm").textContent = basemapName(r ? rightBaseKey : leftBaseKey);
+}
+function setShowSide(side) {
+  showR = side === "R" && !!mapR;
+  applyShowSide();
+  refreshAxisLabels();
+  console.log("[v1.6] single view side: " + (showR ? "R" : "L"));
+}
+$("sideL").onclick = () => setShowSide("L");
+$("sideR").onclick = () => setShowSide("R");
+if (!mapR) $("sideR").disabled = true;
+
 function setViewMode(mode, wantSwipe) {
   if (!mapR) return;                         // ?panes=1 の計測モードでは使わない
   viewMode = mode === "single" ? "single" : "dual";
@@ -3952,6 +4123,7 @@ function setViewMode(mode, wantSwipe) {
   layoutSwipe();
   updateSwipeTags();
   refreshAxisLabels();
+  applyShowSide();
   $("panesBtn").textContent = viewMode === "dual" ? "1画面" : "2画面";
   $("swipeBtn").setAttribute("aria-pressed", String(swipeActive()));
   $("d-panes").textContent = viewMode === "dual" ? "2 画面"
@@ -3969,6 +4141,7 @@ $("panesBtn").onclick = () => {
     location.href = location.pathname + (qs ? "?" + qs : "") + location.hash;
     return;
   }
+  autoSingle = false;                     // v1.9.10-q: 自分で選んだ画面数は幅が変わっても戻さない
   setViewMode(viewMode === "dual" ? "single" : "dual");
 };
 $("swipeBtn").onclick = () => {
@@ -4019,7 +4192,24 @@ window.__view = { set: setViewMode, dir: setSwipeDir, swipe: swipe, layout: layo
 if (mapR && (Q.get("view") === "single" || Q.get("view") === "swipe")) {
   if (Q.get("swipe") === "tb") swipe.dir = "tb";
   setViewMode("single", Q.get("view") === "swipe");
+  if (Q.get("view") === "single" && Q.get("side") === "r") setShowSide("R");     // v1.9.10-q
 }
+/* v1.9.10-q: 幅 600px 以下は 1 画面 (見せるのは左 = 最新の写真)。広くなったら、自動で 1 画面にした場合だけ 2 画面へ戻す。 */
+function applyNarrow() {
+  if (mapR) {
+    if (NARROW_MQ.matches) {
+      if (viewMode === "dual") { setViewMode("single"); autoSingle = true; }
+    } else if (autoSingle) {
+      autoSingle = false;
+      if (viewMode === "single" && !swipeOn) { showR = false; setViewMode("dual"); }
+    }
+  }
+  fitTopbar();
+  updateSheetHeight();
+}
+NARROW_MQ.addEventListener("change", applyNarrow);
+applyNarrow();
+renderSideSwitch();
 
 /* ==========================================================================
  * 11. ため池 JSON の読み込み — style が出来てから setData する
