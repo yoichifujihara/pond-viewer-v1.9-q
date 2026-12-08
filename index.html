@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.10-q (APP_BUILD)。
+<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.11-q (APP_BUILD)。
      公開先は pond-viewer-v1.9-q のまま (URL は変えない運用)。 -->
-<meta name="pondatlas-build" content="v1.9.10-q">
+<meta name="pondatlas-build" content="v1.9.11-q">
 <title>ため池防災Webビューア | v1.9-q</title>
 <!-- v1.9-q: 外部 CDN (unpkg) をやめ、MapLibre GL JS 5.24.0 を vendor/ へ同梱した。
      公開サイトの表示を自分たちの管理下に置くため。LICENSE も同梱している。
@@ -355,6 +355,8 @@ body { display:flex; flex-direction:column; }
   border:1px solid var(--line); border-radius:4px; }
 /* 最小化ボタン。タイトル行の右端。 */
 .bright-pop .mini { padding:0 6px; line-height:1.5; font-size:13px; }
+.bright-pop .bnote { color:#9fb0c0; font-size:11px; }   /* v1.9.11-q: 元は style 属性 */
+#tileSampleBtn { font-size:12px; }                        /* v1.9.11-q: 元は style 属性 */
 /* ---- v1.9.1-q 追加: 外部 XYZ タイルの追加ダイアログ (追加指示 15 節) -------
  * 右画面だけの機能。一般利用者が「名前 + URL」だけで足せることを最優先する。
  * ユーザーの入力文字列は **innerHTML へ入れない**。表示は textContent か
@@ -617,7 +619,7 @@ body.vm-single.show-r #paneR .cgap.show { display:flex; }
 #sheetBtn { display:none; }
 @media (max-width: 600px) {
   #infoCol { top:auto; bottom:0; left:0; right:0; width:auto; gap:0; z-index:8;
-    max-height:60%; overflow-y:auto; pointer-events:auto; }
+    max-height:70%; overflow-y:auto; pointer-events:auto; }
   #infoCol.has-pond, #infoCol:has(#panel-wl.on) { background:rgb(24,26,30); border-top:1px solid var(--line);
     box-shadow:0 -4px 16px rgba(0,0,0,.35); }
   #panel-pond, #panel-wl { width:auto; border:0; border-radius:0; box-shadow:none; background:transparent;
@@ -638,12 +640,186 @@ body.vm-single.show-r #paneR .cgap.show { display:flex; }
   #topbar .brand .ver { display:none; }
   #sharePanel, #filterPanel, #results { width:calc(100vw - 8px); box-sizing:border-box; }
 }
+
+/* ---- v1.9.11-q: 指で操作する画面 (幅 600px 以下か、指が主の端末) ------------------------
+ * 押す所は縦横 44px 以上、文字は 14px 以上 (地図の等高線の数字と、下の帯の出典 11.5px は除く)。
+ * 検索欄は 16px (iPhone の Safari は 16px 未満の入力欄を押すと画面を拡大してしまう)。
+ * 上部バーは常に「メニュー」にし、高さを 52px にする (44px のボタンが入るように)。PC の画面は変えない。 */
+@media (max-width: 600px), (pointer: coarse) {
+  /* 14px 未満の文字の指定を、指で操作する画面では 14px にする (PC 用の指定から機械的に拾った)。
+   * 等高線の数字 (.ct-label) と出典 (#statusbar .src) は除く。 */
+  #topbar,
+  #topbar select, #topbar button, #topbar input,
+  #topbar .tgrp::before,
+  #results .hd,
+  #results .r,
+  #results .r .sub,
+  #results .none,
+  #results .more,
+  #sharePanel,
+  #sharePanel input, #sharePanel textarea, #sharePanel button,
+  #sharePanel .note,
+  #filterPanel,
+  #filterPanel select, #filterPanel input, #filterPanel button,
+  #filterPanel .presets button,
+  #filterPanel .note,
+  .pane-label,
+  #panel-wl,
+  #panel-wl #clearWL,
+  #panel-wl .none,
+  #panel-wl .wl-step button,
+  #panel-wl .wl-sub,
+  #panel-pond,
+  #panel-pond .paddr,
+  #panel-pond .plinks,
+  #panel-pond .pnav,
+  #panel-pond .pnav button,
+  #diag-chip,
+  #panel-diag,
+  #panel-diag .panel-title button,
+  .bright-chip,
+  .bright-pop,
+  .bright-pop .cap,
+  .bright-pop .cap .val,
+  .bright-pop button,
+  .bright-pop .mini,
+  #intro,
+  #intro li .no,
+  #intro .ui,
+  #intro .note,
+  #intro .foot label,
+  #intro .foot .again,
+  #tileDlg,
+  #tileDlg label.f > span,
+  #tileDlg input[type="text"], #tileDlg input[type="number"],
+  #tileDlg .hint,
+  #tileDlg .err,
+  #tileDlg details summary,
+  #tileDlg .sample dl,
+  #tileDlg .notes,
+  #tileDlg .foot button,
+  #tileDlg .list h3,
+  #tileDlg .list .row .u,
+  #tileDlg .list .row button,
+  #tileDlg .list .empty,
+  #tilewarn,
+  #tilewarn span,
+  #d-err,
+  #statusbar,
+  #statusbar .hint,
+  .maplibregl-popup-content,
+  #nodata,
+  .cgap,
+  .cgap .sub,
+  .cgap button,
+  #demwarn,
+  #demwarn span,
+  .sw-tag,
+  #swipeBar,
+  #swipeBar button { font-size:14px; }
+  #topbar .brand .ver { display:none; }
+  .bright-pop .bnote { font-size:14px; }
+  #tileSampleBtn { font-size:14px; min-height:44px; }
+  #filterPanel .presets button { min-width:44px; min-height:44px; }
+  #sharePanel input, #sharePanel textarea, #tileDlg input[type="text"], #tileDlg input[type="number"] {
+    min-height:44px; font-size:16px; box-sizing:border-box; }
+  #tileDlg details summary { min-height:44px; display:flex; align-items:center; }
+  #tileDlg a, #intro a { display:inline-flex; align-items:center; min-height:44px; }
+  #tileDlgClose, #introClose, #panel-diag .panel-title button { min-width:44px; min-height:44px; }
+  #tileDlg .list .row button, #tileDlg .foot button, #swipeBar button, #demwarn button, #tilewarn button,
+  #intro .foot button { min-height:44px; }
+  #intro .foot label, #introHide { min-height:44px; display:inline-flex; align-items:center; }
+  #diag-chip { min-height:44px; padding:0 12px; }
+  #results .r .sub, #results .sub { font-size:14px; }
+  #topbar { height:52px; }
+  #topbar.compact #tbMenu { top:52px; max-height:calc(100vh - 52px); gap:14px; }
+  #sharePanel, #filterPanel { top:54px; }
+  #topbar.compact #menuBtn { min-height:44px; font-size:14px; padding:0 14px; }
+  #topbar.compact .tgrp { font-size:14px; }
+  #topbar.compact .tgrp button, #topbar.compact .tgrp select, #topbar.compact .tgrp input {
+    min-height:44px; font-size:14px; box-sizing:border-box; }
+  #topbar.compact .tgrp button { padding:0 12px; min-width:44px; }
+  #topbar.compact #q { font-size:16px; }
+  #topbar.compact .tgrp label { min-height:44px; display:inline-flex; align-items:center; gap:6px; }
+  #topbar.compact #ctOn { width:24px; height:24px; margin:0 10px; }
+  #topbar.compact #qCount { font-size:14px; }
+
+  #sideSw button { min-height:44px; font-size:14px; padding:0 14px; }
+  #sideSw .bm { font-size:14px; padding:6px 10px; }
+
+  .maplibregl-ctrl-group button { width:44px; height:44px; }
+  .maplibregl-ctrl-attrib.maplibregl-compact { min-height:44px; min-width:44px; border-radius:22px; box-sizing:border-box; }
+  .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button { width:44px; height:44px;
+    background-position:center; background-repeat:no-repeat; background-size:24px 24px; border-radius:22px; }
+  .maplibregl-ctrl-scale { font-size:14px; }
+  .maplibregl-popup-content { font-size:14px; }
+
+  .bright-chip { min-height:44px; font-size:14px; padding:0 14px; }
+  .bright-pop { width:260px; font-size:14px; }
+  .bright-pop .cap .val { font-size:14px; }
+  .bright-pop input[type="range"] { height:44px; }
+  .bright-pop button { min-height:44px; font-size:14px; padding:0 12px; }
+  .bright-pop .mini { min-width:44px; font-size:16px; }
+
+  .cgap { font-size:14px; }
+  .cgap .sub { font-size:14px; }
+  .cgap button { min-height:44px; font-size:14px; }
+
+  #sheetBtn, #infoCol.has-pond #sheetBtn { min-height:44px; font-size:14px; padding:0 20px; border-radius:22px; }
+  #panel-pond, #panel-wl { font-size:14px; }
+  #panel-pond #p-addr, #panel-pond dl, #panel-pond dt, #panel-pond dd { font-size:14px; }
+  #panel-pond .plinks { display:flex; flex-wrap:wrap; gap:0 16px; }
+  #panel-pond .plinks a { display:inline-flex; align-items:center; min-height:44px; font-size:14px; }
+  #panel-pond .pnav button { min-height:44px; min-width:88px; font-size:14px; }
+  #panel-pond .pnav .pos { font-size:14px; }
+  #panel-wl .k, #panel-wl #wlSrc, #panel-wl #wlMan, #panel-wl #wlWarn { font-size:14px; }
+  #panel-wl .wl-step { flex-direction:row; gap:6px; }
+  #panel-wl .wl-step button { width:44px; height:44px; font-size:18px; }
+  #panel-wl #clearWL { min-height:44px; font-size:14px; padding:0 14px; }
+
+  #statusbar { font-size:14px; }
+  #statusbar .hint { display:inline-flex; align-items:center; min-height:44px; box-sizing:border-box;
+    font-size:14px; padding:0 14px; border-radius:22px; }
+  #statusbar .src, #statusbar #s-credits, #statusbar #s-src { font-size:11.5px; }
+
+  #sharePanel, #filterPanel { font-size:14px; }
+  #sharePanel button, #filterPanel button, #filterPanel select, #filterPanel input,
+  #tileDlg button, #tileDlg input, #intro button { min-height:44px; font-size:14px; box-sizing:border-box; }
+  #filterPanel input, #tileDlg input { font-size:16px; }
+  #results { font-size:14px; }
+  #results .r { min-height:44px; box-sizing:border-box; }
+  #intro { font-size:14px; }
+}
+
+/* ---- v1.9.11-q: 横持ち (高さ 500px 以下・幅 600px より広い) ----------------------------
+ * 地図の高さが 250px ほどしかないので、池の諸元と水位は左の縦長のパネルにまとめ、中をスクロールする。
+ * 諸元の細かい所は最初はたたむ。明るさとスケールはパネルの右へずらす。 */
+@media (max-height: 500px) and (min-width: 601px) {
+  #infoCol { top:60px; left:0; bottom:0; width:300px; gap:0; z-index:8; overflow-y:auto; }
+  #infoCol.has-pond, #infoCol:has(#panel-wl.on) { pointer-events:auto; background:rgb(24,26,30);
+    border-right:1px solid var(--line); border-top:1px solid var(--line); }
+  #panel-pond, #panel-wl { width:auto; border:0; border-radius:0; box-shadow:none; background:transparent;
+    backdrop-filter:none; }
+  #panel-pond { padding:4px 12px 2px; }
+  #panel-wl { padding:4px 12px 8px; border-top:1px solid var(--line); }
+  #infoCol.has-pond #sheetBtn { display:block; pointer-events:auto; align-self:center; margin:6px 0 0;
+    border:1px solid var(--line); background:rgba(255,255,255,.08); color:var(--fg); cursor:pointer; }
+  #infoCol.collapsed #panel-pond dl, #infoCol.collapsed #panel-pond .plinks { display:none; }
+  #wrap:has(#infoCol.has-pond) .bright, #wrap:has(#panel-wl.on) .bright { left:308px; }
+  #wrap:has(#infoCol.has-pond) .maplibregl-ctrl-bottom-left,
+  #wrap:has(#panel-wl.on) .maplibregl-ctrl-bottom-left { left:300px; }
+}
+
+/* ---- v1.9.11-q: キーボードで今どこにいるかを見せる (マウスで押したときは出ない) ---- */
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible,
+summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible {
+  outline:2px solid var(--accent); outline-offset:2px; }
 </style>
 </head>
 <body>
 
 <div id="topbar">
-  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.10-q">GitHub Pages 試験運用版 v1.9-q</span></span>
+  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.11-q">GitHub Pages 試験運用版 v1.9-q</span></span>
   <!-- v1.9.4-q: 機能ごとに枠でまとめた。見出しは案内カード (#intro) の
        「探す / 見比べる / 見やすくする」と同じ。中の要素の ID と動作は変えていない。 -->
   <!-- v1.9.10-q: 4 つの枠を #tbMenu にまとめた。入りきらないときは「メニュー」から開くパネルになる -->
@@ -750,7 +926,7 @@ body.vm-single.show-r #paneR .cgap.show { display:flex; }
                   title="最小化" aria-label="左の明るさを最小化">－</button></div>
         <input type="range" id="brightRangeL" min="0" max="500" step="1" value="100"
                aria-label="左画面の明るさ">
-        <div class="row"><span style="color:#9fb0c0;font-size:11px">左画面だけに効きます</span>
+        <div class="row"><span class="bnote">左画面だけに効きます</span>
           <button type="button" id="brightResetL">標準に戻す</button></div>
       </div>
     </div>
@@ -796,7 +972,7 @@ body.vm-single.show-r #paneR .cgap.show { display:flex; }
                   title="最小化" aria-label="右の明るさを最小化">－</button></div>
         <input type="range" id="brightRangeR" min="0" max="500" step="1" value="100"
                aria-label="右画面の明るさ">
-        <div class="row"><span style="color:#9fb0c0;font-size:11px">右画面だけに効きます</span>
+        <div class="row"><span class="bnote">右画面だけに効きます</span>
           <button type="button" id="brightResetR">標準に戻す</button></div>
       </div>
     </div>
@@ -940,7 +1116,7 @@ body.vm-single.show-r #paneR .cgap.show { display:flex; }
           <dt>提供元</dt><dd>国土地理院</dd>
         </dl>
         <button type="button" id="tileSampleBtn"
-                style="font:inherit;font-size:12px;padding:3px 10px;border-radius:5px;
+                style="font:inherit;padding:3px 10px;border-radius:5px;
                        border:1px solid var(--accent);background:rgba(125,211,252,.15);
                        color:var(--accent);cursor:pointer">この例を入力</button>
         <p class="notes" style="margin-top:8px">
@@ -976,7 +1152,7 @@ body.vm-single.show-r #paneR .cgap.show { display:flex; }
 "use strict";
 const T0 = performance.now();
 // 内部の開発版と、画面に出す公開版。公開表記は据え置く運用 (v1.9.2-q 指示 2 節)。
-const APP_BUILD = "v1.9.10-q";
+const APP_BUILD = "v1.9.11-q";
 const APP_PUBLIC_VERSION = "v1.9-q";
 console.log("[v1.6] build " + APP_BUILD + " (公開表記 " + APP_PUBLIC_VERSION + ")");
 
@@ -1396,8 +1572,17 @@ const ANALYTICS_ENDPOINT = "https://pond-viewer.goatcounter.com/count";
 // 送るのはこのホストで開いたときだけ (127.0.0.1・凍結コピー・手元の確認では送らない)。
 const ANALYTICS_HOSTS = ["yoichifujihara.github.io"];
 
-/* v1.9.10-q: スマホの幅。これ以下は 1 画面・上部バーはメニュー・池の諸元と水位は下に置く。 */
+/* v1.9.10-q: スマホの幅。これ以下は池の諸元と水位を画面の下に置く。 */
 const NARROW_MQ = window.matchMedia("(max-width: 600px)");
+/* v1.9.11-q: 1 画面にする画面 (縦持ち = 幅 600px 以下、横持ち = 高さ 500px 以下)。上部バーもメニューにする。 */
+const SINGLE_MQ = window.matchMedia("(max-width: 600px), (max-height: 500px)");
+/* v1.9.11-q: 指で操作する画面。押す所を大きくし (CSS)、上部バーはメニュー、地図はすぐ切り替える。 */
+const TOUCH_MQ = window.matchMedia("(max-width: 600px), (pointer: coarse)");
+/* v1.9.11-q: 端末の「視差効果を減らす」(動きを減らす) 設定。 */
+const REDUCED_MOTION_MQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+/** 地図を動かすとき、飛ばさずにすぐ切り替えるか。true なら animate:false を足す。 */
+const instantMove = () => TOUCH_MQ.matches || REDUCED_MOTION_MQ.matches;
+const moveOpts = (o) => instantMove() ? Object.assign(o, { animate: false, duration: 0 }) : o;
 
 /* --- v1.5 から持ち越した定数 (アルゴリズムごと変更しない) ---------------- */
 const CLICK_TOLERANCE_PX = 6;    // クリック点から等高線までの許容距離 [px]
@@ -2240,8 +2425,9 @@ function selectPond(pond, opts) {
   if (move) {
     // 左だけ動かす。右は link() の move ハンドラが jumpTo で追従するので、
     // animation が 2 本走らない。
-    mapL.flyTo({ center: [pond.lon, pond.lat], zoom: POND_DETAIL_ZOOM,
-                 bearing: 0, pitch: 0, duration: 900, essential: true });
+    // v1.9.11-q: スマホと「動きを減らす」設定ではすぐ切り替える (moveOpts)
+    mapL.flyTo(moveOpts({ center: [pond.lon, pond.lat], zoom: POND_DETAIL_ZOOM,
+                 bearing: 0, pitch: 0, duration: 900, essential: true }));
   }
 }
 
@@ -2260,10 +2446,10 @@ function clearPondSelection(opts) {
 /** ため池 bounds へ寄せる。実データから求めた bounds を使う (指示 9)。 */
 function fitOverview(opts) {
   if (!pondBounds) return false;
-  mapL.fitBounds(pondBounds, {
+  mapL.fitBounds(pondBounds, moveOpts({
     padding: OVERVIEW_PADDING, bearing: 0, pitch: 0,
     duration: (opts && opts.duration != null) ? opts.duration : 700,
-  });
+  }));
   return true;
 }
 
@@ -2479,8 +2665,8 @@ $("fFit").onclick = () => {
     so = Math.min(so, p.lat); n = Math.max(n, p.lat);
   }
   // 左だけ動かす (右は link() で追従)。1 池だけでも寄りすぎないよう z16 で止める
-  mapL.fitBounds([[w, so], [e, n]], { padding: OVERVIEW_PADDING, maxZoom: 16,
-                                      bearing: 0, pitch: 0, duration: 700 });
+  mapL.fitBounds([[w, so], [e, n]], moveOpts({ padding: OVERVIEW_PADDING, maxZoom: 16,
+                                      bearing: 0, pitch: 0, duration: 700 }));
 };
 document.addEventListener("click", (e) => {
   if (!e.target.closest("#filterPanel") && !e.target.closest("#filterBtn")) setFilterOpen(false);
@@ -2628,18 +2814,37 @@ function fitTopbar() {
   const tb = $("topbar");
   const open = tb.classList.contains("menu-open");
   tb.classList.remove("compact", "menu-open");
-  const over = NARROW_MQ.matches || tb.scrollWidth > tb.clientWidth + 1;
+  const over = SINGLE_MQ.matches || TOUCH_MQ.matches || tb.scrollWidth > tb.clientWidth + 1;
   tb.classList.toggle("compact", over);
   setMenuOpen(over && open);
 }
-$("menuBtn").onclick = (e) => { e.stopPropagation(); setMenuOpen(!$("topbar").classList.contains("menu-open")); };
+$("menuBtn").onclick = (e) => {
+  e.stopPropagation();
+  const open = !$("topbar").classList.contains("menu-open");
+  setMenuOpen(open);
+  // v1.9.11-q: キーで開いたとき (detail 0) だけ最初の項目へ。指で開いたときは入力欄に入らない (キーボードが出てしまう)
+  if (open && e.detail === 0) {
+    const first = $("tbMenu").querySelector("input, select, button:not([disabled])");
+    if (first) first.focus();
+  }
+};
+document.addEventListener("focusin", (e) => {
+  if (!$("topbar").classList.contains("menu-open")) return;
+  if (e.target.closest && e.target.closest("#tbMenu, #menuBtn, #results, #filterPanel, #sharePanel, #tileDlg")) return;
+  setMenuOpen(false);
+});
 // メニューの外を押したら閉じる (検索候補・絞り込み・共有・外部タイルのダイアログの中は除く)
 document.addEventListener("pointerdown", (e) => {
   if (!$("topbar").classList.contains("menu-open")) return;
   if (e.target.closest && e.target.closest("#tbMenu, #menuBtn, #results, #filterPanel, #sharePanel, #tileDlg")) return;
   setMenuOpen(false);
 }, true);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenuOpen(false); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !$("topbar").classList.contains("menu-open")) return;
+  const inMenu = document.activeElement && $("tbMenu").contains(document.activeElement);
+  setMenuOpen(false);
+  if (inMenu) $("menuBtn").focus();            // v1.9.11-q: キーで閉じたらメニューのボタンへ戻る
+});
 // 検索候補から池を選んだら・外部タイルのダイアログを開いたら、地図が見えるように閉じる
 $("results").addEventListener("click", () => setMenuOpen(false));
 $("tileAddBtn").addEventListener("click", () => setMenuOpen(false));
@@ -2660,7 +2865,7 @@ function updateSheetHeight() {
   $("wrap").style.setProperty("--sheet-h", h + "px");
 }
 $("sheetBtn").onclick = (e) => { e.stopPropagation(); setSheetOpen($("infoCol").classList.contains("collapsed")); };
-setSheetOpen(!NARROW_MQ.matches);
+setSheetOpen(!SINGLE_MQ.matches);     // v1.9.11-q: 横持ちでも最初はたたむ
 if (window.ResizeObserver) new ResizeObserver(updateSheetHeight).observe($("infoCol"));
 $("wlUp").onclick = () => stepWaterLevel(+1);
 $("wlDown").onclick = () => stepWaterLevel(-1);
@@ -2741,8 +2946,8 @@ function bindClick(pane) {
       const src = map.getSource("ponds");
       src.getClusterExpansionZoom(cl[0].properties.cluster_id).then((z) => {
         // 左だけ動かす (右は同期で追従)
-        mapL.easeTo({ center: cl[0].geometry.coordinates, zoom: z,
-                      bearing: 0, pitch: 0, duration: 500 });
+        mapL.easeTo(moveOpts({ center: cl[0].geometry.coordinates, zoom: z,
+                      bearing: 0, pitch: 0, duration: 500 }));
       }).catch(() => {});
       return;
     }
@@ -3809,7 +4014,7 @@ bindBrightness(paneR, "R");
   if (m.L && paneL) paneL.setBrightOpen(false);
   if (m.R && paneR) paneR.setBrightOpen(false);
   // v1.9.10-q: スマホの幅では地図が狭いので、最初はチップに畳む (次回のための記録は書き換えない)
-  if (NARROW_MQ.matches) for (const S of ["L", "R"]) {
+  if (SINGLE_MQ.matches || TOUCH_MQ.matches) for (const S of ["L", "R"]) {
     $("bright" + S).classList.remove("open");
     $("brightChip" + S).setAttribute("aria-expanded", "false");
   }
@@ -4105,6 +4310,15 @@ function setShowSide(side) {
 }
 $("sideL").onclick = () => setShowSide("L");
 $("sideR").onclick = () => setShowSide("R");
+// v1.9.11-q: 矢印キーでも切り替える
+$("sideSw").addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  if (e.target !== $("sideL") && e.target !== $("sideR")) return;
+  e.preventDefault();
+  const side = e.key === "ArrowRight" && mapR ? "R" : "L";
+  setShowSide(side);
+  $(side === "R" ? "sideR" : "sideL").focus();
+});
 if (!mapR) $("sideR").disabled = true;
 
 function setViewMode(mode, wantSwipe) {
@@ -4197,7 +4411,7 @@ if (mapR && (Q.get("view") === "single" || Q.get("view") === "swipe")) {
 /* v1.9.10-q: 幅 600px 以下は 1 画面 (見せるのは左 = 最新の写真)。広くなったら、自動で 1 画面にした場合だけ 2 画面へ戻す。 */
 function applyNarrow() {
   if (mapR) {
-    if (NARROW_MQ.matches) {
+    if (SINGLE_MQ.matches) {
       if (viewMode === "dual") { setViewMode("single"); autoSingle = true; }
     } else if (autoSingle) {
       autoSingle = false;
@@ -4208,6 +4422,8 @@ function applyNarrow() {
   updateSheetHeight();
 }
 NARROW_MQ.addEventListener("change", applyNarrow);
+SINGLE_MQ.addEventListener("change", applyNarrow);
+TOUCH_MQ.addEventListener("change", applyNarrow);
 applyNarrow();
 renderSideSwitch();
 
