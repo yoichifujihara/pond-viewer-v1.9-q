@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.6-q (APP_BUILD)。
+<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.7-q (APP_BUILD)。
      公開先は pond-viewer-v1.9-q のまま (URL は変えない運用)。 -->
-<meta name="pondatlas-build" content="v1.9.6-q">
+<meta name="pondatlas-build" content="v1.9.7-q">
 <title>ため池防災Webビューア | v1.9-q</title>
 <!-- v1.9-q: 外部 CDN (unpkg) をやめ、MapLibre GL JS 5.24.0 を vendor/ へ同梱した。
      公開サイトの表示を自分たちの管理下に置くため。LICENSE も同梱している。
+     v1.9.7-q: MapLibre GL JS を 5.24.1 へ (GHSA-jrc7-96c5-q579 / CVE-2026-85061 の直しが入った版)。
+     同梱物の版・取得元・SHA-256 は vendor/VERSIONS.md。
 
      v1.9.1-q: 解析機能は増やさず、**見やすさと操作性だけ**を直した版。
      (1) 左画面の初期背景をオルソ(電子国土基本図)へ
@@ -374,6 +376,9 @@ body { display:flex; flex-direction:column; }
 #intro .first { margin:10px 16px 0; padding:8px 12px; border-radius:8px;
   background:rgba(125,211,252,0.12); border:1px solid rgba(125,211,252,0.35); }
 #intro .first b { color:var(--accent); }
+/* v1.9.7-q: 判読の補助である旨と、閲覧数の計測の説明 */
+#intro .note { margin:10px 16px 0; color:#9fb0c0; font-size:12px; line-height:1.55; }
+#intro .note p { margin:0; }
 #intro .foot { display:flex; align-items:center; gap:12px; padding:12px 16px; flex-wrap:wrap; }
 #intro .foot .primary { font:inherit; font-size:14px; font-weight:700; padding:6px 20px;
   border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:#0b1620; cursor:pointer; }
@@ -544,7 +549,7 @@ body.vm-swipe #swipeBar { display:flex; }
 <body>
 
 <div id="topbar">
-  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.6-q">GitHub Pages 試験運用版 v1.9-q</span></span>
+  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.7-q">GitHub Pages 試験運用版 v1.9-q</span></span>
   <!-- v1.9.4-q: 機能ごとに枠でまとめた。見出しは案内カード (#intro) の
        「探す / 見比べる / 見やすくする」と同じ。中の要素の ID と動作は変えていない。 -->
   <div class="tgrp" id="tgSearch" role="group" aria-label="探す" data-cap="探す">
@@ -704,20 +709,20 @@ body.vm-swipe #swipeBar { display:flex; }
   <span id="s-pond" hidden>未選択</span>
   <span>等高線: <span id="h-dataset">-</span></span>
   <span id="cursorPos"></span>
-  <span class="src">出典: <span id="s-credits">国土地理院タイル / 林野庁 能登地域2024 DEM (PDL1.0) / 農業用ため池一覧 / 等高線生成: maplibre-contour (numpng 対応版, BSD-3-Clause)</span>（ため池データ: <span id="s-src">-</span>）</span>
+  <span class="src">出典: <span id="s-credits">国土地理院タイル / 林野庁 能登地域2024 DEM (PDL1.0) / 農林水産省「農業用ため池一覧」を加工して作成 / 等高線生成: maplibre-contour (numpng 対応版, BSD-3-Clause)</span>（ため池データ: <span id="s-src">-</span>）</span>
 </div>
 
 <div id="introBack" role="dialog" aria-modal="true" aria-labelledby="introTitle">
   <div id="intro">
     <h2 id="introTitle">このサイトでできること
       <button type="button" id="introClose" aria-label="閉じる">×</button></h2>
-    <p class="lead">能登のため池 <span id="introN">1,507</span> 池について、災害前後の写真や地形図を見比べ、等高線から水位を読み取るための地図です。</p>
+    <p class="lead">能登のため池 <span id="introN">1,507</span> 池について、平時の最新の写真と、災害時の緊急撮影の写真や地形図を見比べ、等高線から水位を読み取るための地図です。</p>
     <ol>
       <li><span class="no">1</span><span class="what">探す</span>
         <span class="how">名前で検索 <span class="ui">ため池名で検索</span>。市町や総貯水量で
           <span class="ui">絞り込み</span>。地図の青い丸を押しても選べます。選んだあとは <span class="ui">次へ ▶</span> で順に見られます</span></li>
       <li><span class="no">2</span><span class="what">見比べる</span>
-        <span class="how">左右 2 画面で同じ場所を表示します。背景は <span class="ui">左:</span>
+        <span class="how">左右 2 画面で同じ場所を表示します。はじめは左が<b>最新の写真</b>、右が災害時の<b>緊急撮影</b>です。背景は <span class="ui">左:</span>
           <span class="ui">右:</span> で選択し、<span class="ui">＋ 外部タイル</span> で地図を追加。<span class="ui">スワイプ</span> で 1 画面に重ねて比較</span></li>
       <li><span class="no">3</span><span class="what">水位を読む</span>
         <span class="how">ため池を選んで拡大すると等高線が出ます。等高線をクリックすると、その標高が「水位」になり左右で強調されます</span></li>
@@ -727,6 +732,11 @@ body.vm-swipe #swipeBar { display:flex; }
         <span class="how"><span class="ui">共有</span> で、いまの画面を開けるリンクと要約文をコピーできます</span></li>
     </ol>
     <div class="first"><b>まずは:</b> 検索欄に「青木作」と入れて候補を選び、拡大された地図で等高線をクリックしてみてください。</div>
+    <!-- v1.9.7-q: 位置づけ (判読の補助) と、閲覧数の計測の説明。評価報告書の「免責・計測の説明が画面に無い」への対応 -->
+    <div class="note" id="introNote">
+      <p>判読の補助のための地図です。点検・報告の正本は国のため池防災支援システムです。数値は参考値です。</p>
+      <p>閲覧数だけを数えています (Cookie は使わず、位置や池は送りません)。</p>
+    </div>
     <div class="foot">
       <button type="button" class="primary" id="introStart">はじめる</button>
       <label><input type="checkbox" id="introHide" autocomplete="off"> 次回から表示しない</label>
@@ -853,7 +863,7 @@ body.vm-swipe #swipeBar { display:flex; }
 "use strict";
 const T0 = performance.now();
 // 内部の開発版と、画面に出す公開版。公開表記は据え置く運用 (v1.9.2-q 指示 2 節)。
-const APP_BUILD = "v1.9.6-q";
+const APP_BUILD = "v1.9.7-q";
 const APP_PUBLIC_VERSION = "v1.9-q";
 console.log("[v1.6] build " + APP_BUILD + " (公開表記 " + APP_PUBLIC_VERSION + ")");
 
@@ -897,7 +907,7 @@ const POND_JSON_URL = new URL("noto_ponds.json", location.href).href;
 // 0.5 m 間隔は z18 でだけ意味がある (z16 で使うと平坦部で線が毛羽立つ。v1.7-q で実測)。
 // v1.6 の PMTiles は常に 0.5m DEM から作ってあったので z16 でも成立していたが、
 // 動的生成では同じにはできない。だから 0.5m 版でも z17 以下は自動的に粗くする。
-// 表の値は [通常等高線, 主曲線] (m)。指定の無いズームは「以下で最大のキー」が使われる。
+// 表の値は [主曲線, 計曲線] (m)。用語: 主曲線 = 基本の細い線、計曲線 = 5 本ごとの太い線 (v1.9.7-q でそろえた。以前は太い線を「主曲線」と書いていた)。指定の無いズームは「以下で最大のキー」が使われる。
 const DATASET = "0.5m";
 const DATASETS = {
   "0.5m": { label: "0.5 m 間隔",
@@ -923,29 +933,74 @@ const DATASETS = {
  * bounds は _probe/probe_gsi_coverage.py が z12 で総当たりして測った実測値。
  * 入れておくと MapLibre が撮影範囲の外を要求しないので、404 の山が出ない
  * (v1.9-q §14-2 と同じ考え方)。
- * side を書くとその画面の選択肢にしか出ない (指示 29 節)。 */
+ * side を書くとその画面の選択肢にしか出ない (指示 29 節)。
+ *
+ * v1.9.7-q: 左右の位置づけを「災害前後」から **左 = 平時の最新の写真、右 = 災害時の緊急撮影** に改めた
+ * (利用者の判断 2026-12-08)。2024 年の地震を基準にせず、次の災害が起きたら右に新しい緊急撮影を足していく。
+ * そのため各背景に次を持たせる。
+ *   kind    種類。画面ラベル「種類｜地図名」と、選択肢の見出し (optgroup) に使う (BASEMAP_KINDS)
+ *   event   kind が緊急撮影のとき、どの災害か (EMERGENCY_EVENTS のキー)
+ *   label   種類の後に出す地図名 (撮影日・撮影時期を入れる)
+ *   opt     選択肢に出す名前 (無ければ label)。閉じた select には見出しが出ないので、種類が分かる名前にする
+ *   attrib  その背景を表示しているときだけ出す出典 (共通の出典 ATTRIB とは別。MapLibre が表示中の source の分を集める)
+ *   parts[].zmin / zmax   その layer を出すズームの範囲 (layer の minzoom / maxzoom)。
+ *           ズームで中身 (と出典) が変わる背景を、同じ URL のまま出典ごとに分けるのに使う
+ * キー (gsi_ortho など) は共有リンクの l= / r= に載るので、**名前を変えてもキーは変えない**。
+ *
+ * ★ 新しい災害の緊急撮影を足す手順 (README_v1.9.7-q.md にも書いた):
+ *   1. EMERGENCY_EVENTS に災害を 1 件足す (新しい災害を先頭に)
+ *   2. 地理院タイル一覧で正射画像のタイル ID・撮影日・ズームを確かめ、BASEMAPS に
+ *      kind: "emergency", event: <災害>, side: "right", label: "地理院 YYYY/M/D" で足す。
+ *      撮影範囲が地区ごとに分かれていれば parts を地区ごとに分け、bounds を実測で入れる
+ *   3. 自動確認を通して公開する */
 const GSI_XYZ = "https://cyberjapandata.gsi.go.jp/xyz/";
 const RINYA = "https://forestgeo.info/opendata/17_ishikawa/noto/";
+/** 種類の名前。画面ラベル「種類｜地図名」と選択肢の見出しに使う。並びは左の選択肢の順。 */
+const BASEMAP_KINDS = {
+  latest:    "最新の写真",
+  emergency: "緊急撮影",
+  terrain:   "地形",
+  map:       "地図",
+  custom:    "外部",          // 利用者が「＋ 外部タイル」で足した地図 (CUSTOM_BASEMAPS)
+};
+/** 緊急撮影の災害。選択肢の見出しは「緊急撮影: name」、画面ラベルは「緊急撮影｜short 地図名」。新しい災害を先頭に。 */
+const EMERGENCY_EVENTS = {
+  /* 地理院タイル一覧の名称は「令和6年9月20日からの大雨」。見出しは利用者の指示で奥能登豪雨 (2026-12-08)。
+   * 出典 (attrib) は地理院の名称のまま書く。 */
+  oku2024rain: { name: "令和6年奥能登豪雨", short: "奥能登豪雨" },
+  noto2024eq:  { name: "令和6年能登半島地震", short: "能登半島地震" },
+};
+const GSI_SEAMLESS = GSI_XYZ + "seamlessphoto/{z}/{x}/{y}.jpg";
 const BASEMAPS = {
-  gsi_std:     { label: "標準地図(地理院)",
-                 parts: [{ id: "", url: GSI_XYZ + "std/{z}/{x}/{y}.png" }] },
-  gsi_ortho:   { label: "オルソ(電子国土基本図)",
-                 parts: [{ id: "", url: GSI_XYZ + "seamlessphoto/{z}/{x}/{y}.jpg" }] },
-  rinya_ortho: { label: "災害後オルソ(林野庁)",
-                 parts: [{ id: "", url: RINYA + "orthophoto_2024/{z}/{x}/{y}.webp" }] },
-  rinya_rrim:  { label: "赤色立体地図(林野庁)",
-                 parts: [{ id: "", url: RINYA + "rrim_2024/{z}/{x}/{y}.webp" }] },
-  rinya_cs:    { label: "CS立体図(林野庁)",
-                 parts: [{ id: "", url: RINYA + "csmap_2024/{z}/{x}/{y}.webp" }] },
-  rinya_inyou: { label: "陰陽図(林野庁)",
-                 parts: [{ id: "", url: RINYA + "inyouzu_2024/{z}/{x}/{y}.webp" }] },
+  /* 全国最新写真 (シームレス)。新しい撮影があると置き換わるので「最新」。撮影時期は場所により違う。
+   * ズームで中身が変わり、出典の指定も変わる (地理院タイル一覧 2026-12-08 確認):
+   *   z2-8 世界衛星モザイク画像 / z9-13 全国ランドサットモザイク画像 / z14-18 空中写真。
+   * 同じ URL を 3 つの layer に分け、layer のズーム範囲で 1 つだけ出す (タイルの取得は今までと同じ 1 系統)。
+   * z14 以上の layer は id を "" にして、layer 名を v1.9.6-q までと同じ bm_gsi_ortho に保つ。 */
+  gsi_ortho:   { kind: "latest", label: "地理院", opt: "最新の写真(地理院)",
+                 parts: [
+                   { id: "", url: GSI_SEAMLESS, zmin: 14,
+                     attrib: "国土地理院 全国最新写真（シームレス）" },
+                   { id: "z9", url: GSI_SEAMLESS, zmin: 9, zmax: 14,
+                     attrib: "全国ランドサットモザイク画像 データソース：Landsat8画像（GSI,TSIC,GEO Grid/AIST）, " +
+                             "Landsat8画像（courtesy of the U.S. Geological Survey）, 海底地形（GEBCO）" },
+                   { id: "z2", url: GSI_SEAMLESS, zmax: 9,
+                     attrib: "世界衛星モザイク画像: Images on 世界衛星モザイク画像 obtained from site " +
+                             "https://lpdaac.usgs.gov/data_access maintained by the NASA Land Processes " +
+                             "Distributed Active Archive Center (LP DAAC), USGS/Earth Resources Observation and " +
+                             "Science (EROS) Center, Sioux Falls, South Dakota, (Year). Source of image data product." },
+                 ] },
 
-  /* --- v1.9.1-q: 地理院 令和6年能登半島地震 災害後撮影 (指示 28-32 節) ------
-   * 右画面だけに出す。左画面は災害前・通常時の比較基準として使うため (指示 29 節)。
+  /* --- 緊急撮影: 令和6年能登半島地震 -----------------------------------------
+   * v1.9.1-q: 地理院の災害後撮影 (指示 28-32 節)。右画面だけに出す (指示 29 節)。
    * 10 セットとも地理院タイル一覧に実在し、z10-z18 で配信されていることを
    * 実測した (_probe/probe_gsi_maxzoom2.py)。ID の下線の有無はセットごとに
-   * 違うので (0102 系は 20240102noto_ / 0105 系は 20240102_noto_)、そろえない。 */
-  gsi_0102: { label: "地理院 2024/1/2", side: "right", parts: [
+   * 違うので (0102 系は 20240102noto_ / 0105 系は 20240102_noto_)、そろえない。
+   * v1.9.7-q: 1/11・1/17・4/5〜4/26 の 7 セットを足した (利用者の指示 2026-12-08)。
+   * bounds は z12 で実画像が返るタイルの外接矩形 (_probe/probe_gsi_coverage_v197q.py)。
+   * 並びは撮影日の順 (= 選択肢の順)。 */
+  gsi_0102: { kind: "emergency", event: "noto2024eq", label: "地理院 2024/1/2", side: "right",
+    attrib: "国土地理院 令和6年能登半島地震 正射画像（2024年1月2日撮影）", parts: [
     { id: "suzu",           url: GSI_XYZ + "20240102noto_suzu_0102do/{z}/{x}/{y}.png",
       bounds: [137.1094, 37.3702, 137.4609, 37.5794] },
     { id: "wajima_central", url: GSI_XYZ + "20240102noto_wazimanaka_0102do/{z}/{x}/{y}.png",
@@ -953,7 +1008,8 @@ const BASEMAPS = {
     { id: "wajima_east",    url: GSI_XYZ + "20240102noto_wazimahigashi_0102do/{z}/{x}/{y}.png",
       bounds: [136.9336, 37.3003, 137.1973, 37.5794] },
   ] },
-  gsi_0105: { label: "地理院 2024/1/5", side: "right", parts: [
+  gsi_0105: { kind: "emergency", event: "noto2024eq", label: "地理院 2024/1/5", side: "right",
+    attrib: "国土地理院 令和6年能登半島地震 正射画像（2024年1月5日撮影）", parts: [
     { id: "suzu",           url: GSI_XYZ + "20240102_noto_suzu_0105do/{z}/{x}/{y}.png",
       bounds: [137.1973, 37.3702, 137.4609, 37.5794] },
     { id: "wajima_central", url: GSI_XYZ + "20240102_noto_wazimanaka_0105do/{z}/{x}/{y}.png",
@@ -963,7 +1019,17 @@ const BASEMAPS = {
     { id: "nanao",          url: GSI_XYZ + "20240102_noto_nanao_0105do/{z}/{x}/{y}.png",
       bounds: [136.6699, 36.9499, 137.1094, 37.2303] },
   ] },
-  gsi_0114: { label: "地理院 2024/1/14", side: "right", parts: [
+  gsi_0111: { kind: "emergency", event: "noto2024eq", label: "地理院 2024/1/11", side: "right",
+    attrib: "国土地理院 令和6年能登半島地震 正射画像（2024年1月11日撮影）", parts: [
+    { id: "wajima_central", url: GSI_XYZ + "20240102noto_wazimanaka_0111do/{z}/{x}/{y}.png",
+      bounds: [136.8457, 37.2303, 137.1094, 37.5097] },
+    { id: "wajima_west",    url: GSI_XYZ + "20240102noto_wazimanishi_0111do/{z}/{x}/{y}.png",
+      bounds: [136.5820, 37.0902, 136.9336, 37.4400] },
+    { id: "anamizu",        url: GSI_XYZ + "20240102noto_anamizu_0111do/{z}/{x}/{y}.png",
+      bounds: [136.8457, 37.2303, 137.2852, 37.3702] },
+  ] },
+  gsi_0114: { kind: "emergency", event: "noto2024eq", label: "地理院 2024/1/14", side: "right",
+    attrib: "国土地理院 令和6年能登半島地震 正射画像（2024年1月14日撮影）", parts: [
     { id: "suzu",        url: GSI_XYZ + "20240102noto_suzu_0114do/{z}/{x}/{y}.png",
       bounds: [137.1973, 37.3702, 137.3730, 37.5794] },
     { id: "wajima_east", url: GSI_XYZ + "20240102noto_wazimahigashi_0114do/{z}/{x}/{y}.png",
@@ -971,10 +1037,64 @@ const BASEMAPS = {
     { id: "anamizu",     url: GSI_XYZ + "20240102noto_anamizu_0114do/{z}/{x}/{y}.png",
       bounds: [136.8457, 37.2303, 137.2852, 37.4400] },
   ] },
+  gsi_0117: { kind: "emergency", event: "noto2024eq", label: "地理院 2024/1/17", side: "right",
+    attrib: "国土地理院 令和6年能登半島地震 正射画像（2024年1月17日撮影）", parts: [
+    { id: "wajima_west", url: GSI_XYZ + "20240102noto_wazimanishi_0117do/{z}/{x}/{y}.png",
+      bounds: [136.5820, 37.0902, 136.9336, 37.2303] },
+    { id: "anamizu",     url: GSI_XYZ + "20240102noto_anamizu_0117do/{z}/{x}/{y}.png",
+      bounds: [136.8457, 37.0902, 137.2852, 37.4400] },
+    { id: "nanao",       url: GSI_XYZ + "20240102noto_nanao_0117do/{z}/{x}/{y}.png",
+      bounds: [136.6699, 36.9499, 137.1094, 37.0902] },
+  ] },
+  /* 林野庁 能登地域2024 の簡易オルソ。航空レーザ測量と同時に撮影 (2024-03-11〜05-04。
+   * 林野庁「令和５年度航空レーザ計測データ解析事業」業務報告書 (G空間情報センター rinya-lidar-2024))。
+   * 地震の後・奥能登豪雨 (2024-09-21) の前。見出しは利用者の判断で「緊急撮影」(2026-12-08)。
+   * v1.9.1-q までと同じく左右どちらでも選べる (選択肢を減らさない)。右の既定。 */
+  rinya_ortho: { kind: "emergency", event: "noto2024eq", label: "林野庁オルソ 2024/3〜5", opt: "林野庁 2024/3〜5",
+                 attrib: "林野庁 能登地域2024 オルソ画像（2024年3〜5月撮影）",
+                 parts: [{ id: "", url: RINYA + "orthophoto_2024/{z}/{x}/{y}.webp" }] },
+  /* 地理院の能登地区 (能登全域。2024-04-05〜04-26)。林野庁オルソとほぼ同じ時期。
+   * 撮影範囲は金沢・富山県西部まで広いが、bounds は能登の範囲 (DEM_BOUNDS) で切った実測値。 */
+  gsi_0405: { kind: "emergency", event: "noto2024eq", label: "地理院 2024/4/5〜4/26", opt: "地理院 2024/4/5〜26", side: "right",
+    attrib: "国土地理院 令和6年能登半島地震 能登地区 正射画像（2024年4月5日～4月26日撮影）", parts: [
+    { id: "noto", url: GSI_XYZ + "20240102noto_0405_0426do/{z}/{x}/{y}.png",
+      bounds: [136.4941, 36.5979, 137.4609, 37.5794] },
+  ] },
 
-  none:        { label: "なし", parts: [] },
+  /* --- 緊急撮影: 令和6年奥能登豪雨 (地理院の名称は「令和6年9月20日からの大雨」) ---------
+   * v1.9.7-q: 3 地区の速報版を 1 つの選択肢にまとめる (撮影は 9/23 と 9/24)。
+   * 撮影日が地区で違うので、出典は地区ごとに地理院の名称のまま出す。 */
+  gsi_rain0923: { kind: "emergency", event: "oku2024rain", label: "地理院 2024/9/23〜24", side: "right",
+    parts: [
+    { id: "wajima",      url: GSI_XYZ + "20240923rain_wajima_0923do_sokuho/{z}/{x}/{y}.png",
+      bounds: [136.8457, 37.2303, 137.2852, 37.5097],
+      attrib: "国土地理院 令和6年9月20日からの大雨 輪島地区 正射画像（速報）（2024年9月23日撮影）" },
+    { id: "wajima_east", url: GSI_XYZ + "20240923rain_wajimatobu_0924do_sokuho/{z}/{x}/{y}.png",
+      bounds: [136.8457, 37.3003, 137.2852, 37.5794],
+      attrib: "国土地理院 令和6年9月20日からの大雨 輪島東部地区 正射画像（速報）（2024年9月24日撮影）" },
+    { id: "wajima_west", url: GSI_XYZ + "20240923rain_wajimaseibu_0924do_sokuho/{z}/{x}/{y}.png",
+      bounds: [136.6699, 37.2303, 137.0215, 37.4400],
+      attrib: "国土地理院 令和6年9月20日からの大雨 輪島西部地区 正射画像（速報）（2024年9月24日撮影）" },
+  ] },
+
+  /* --- 地形: 林野庁 能登地域2024 の DEM (地震後の航空レーザ測量) から作った図 --- */
+  rinya_rrim:  { kind: "terrain", label: "赤色立体地図(林野庁 2024)", opt: "赤色立体地図(林野庁)",
+                 attrib: "林野庁 能登地域2024 赤色立体地図",
+                 parts: [{ id: "", url: RINYA + "rrim_2024/{z}/{x}/{y}.webp" }] },
+  rinya_cs:    { kind: "terrain", label: "CS立体図(林野庁 2024)", opt: "CS立体図(林野庁)",
+                 attrib: "林野庁 能登地域2024 CS立体図",
+                 parts: [{ id: "", url: RINYA + "csmap_2024/{z}/{x}/{y}.webp" }] },
+  rinya_inyou: { kind: "terrain", label: "陰陽図(林野庁 2024)", opt: "陰陽図(林野庁)",
+                 attrib: "林野庁 能登地域2024 陰陽図",
+                 parts: [{ id: "", url: RINYA + "inyouzu_2024/{z}/{x}/{y}.webp" }] },
+
+  /* --- 地図 --- */
+  gsi_std:     { kind: "map", label: "標準地図(地理院)",
+                 attrib: "国土地理院 標準地図",
+                 parts: [{ id: "", url: GSI_XYZ + "std/{z}/{x}/{y}.png" }] },
+  none:        { kind: "map", label: "なし", parts: [] },
 };
-// v1.9.1-q 指示 4 節: 左の初期背景をオルソ(電子国土基本図)にする。
+// v1.9.1-q 指示 4 節: 左の初期背景を全国最新写真にする (v1.9.7-q で名前を「最新の写真(地理院)」へ)。
 // 選択肢は 1 つも減らしていない (指示 5 節)。右の既定は v1.9-q のまま (指示 36 節)。
 const BASE_L_DEFAULT = "gsi_ortho";
 const BASE_R_DEFAULT = "rinya_ortho";
@@ -985,7 +1105,7 @@ let rightBaseKey = BASE_R_DEFAULT;
 
 /* --- v1.9.1-q 追加: 利用者が足す外部 XYZ タイル (追加指示 10-13・34-47 節) ---
  *
- * ★ **右画面だけ**の機能。左は災害前・通常時の基準として使うので足さない。
+ * ★ **右画面だけ**の機能。左は平時の最新の写真を見る画面なので足さない (v1.9.7-q で言い方を直した)。
  * ★ システム標準 (BASEMAPS) と混ぜない。別の配列で持ち、select でも
  *   optgroup で分ける。BASEMAPS へ push しない (追加指示 35 節)。
  * ★ 保存先は **その利用者のブラウザの localStorage だけ**。
@@ -994,6 +1114,8 @@ let rightBaseKey = BASE_R_DEFAULT;
  *   (追加指示 34 節)。名前は表示にしか使わない。 */
 const CUSTOM_KEY = "pondatlas.v1_9_1q.customBasemaps";
 const CUSTOM_MAX = 20;               // 際限なく増やさない
+/** v1.9.7-q: 右の選択肢で、利用者が足した地図をまとめる見出し (v1.9.6-q までは「ユーザー追加地図」)。 */
+const CUSTOM_GROUP_LABEL = BASEMAP_KINDS.custom + " (追加した地図)";
 let CUSTOM_BASEMAPS = [];            // {id, name, url, minzoom, maxzoom, attribution}
 
 // 入力見本。**システム標準背景としては登録しない**(追加指示 57 節)。
@@ -1088,7 +1210,7 @@ const ALL_BM_IDS = Object.keys(BASEMAPS).flatMap(bmIds);
 const BM_ID_SET = new Set(ALL_BM_IDS);
 /** その背景キーを構成する layer 名。ユーザー追加地図は layer 1 枚 = id そのもの。 */
 function bmIdsAny(key) {
-  if (BASEMAPS[key]) return bmIds(key);
+  if (hasKey(BASEMAPS, key)) return bmIds(key);
   return customById(key) ? [key] : [];
 }
 /** 背景として登録されている layer 名を全部 (標準 + ユーザー追加)。 */
@@ -1160,8 +1282,16 @@ const AXIS_MIN_ZOOM = LABEL_MIN_ZOOM;
 
 /* ========================================================================== */
 
+/** v1.9.7-q: 表 (DATASETS・BASEMAPS・CONTOUR_STYLES) にその名前が「自分の項目として」あるか。
+ * `表[値]` だけで判定すると、URL に constructor・toString・__proto__ などオブジェクトに
+ * もともとある名前を入れたときに真になり、地図が作られずに枠だけになった (評価報告書 11/30 に再現)。
+ * URL・select・保存値から来た名前は、必ずここを通してから表を引く。 */
+function hasKey(table, k) {
+  return typeof k === "string" && Object.prototype.hasOwnProperty.call(table, k);
+}
+
 const Q = new URLSearchParams(location.search);
-const DS_KEY = DATASETS[Q.get("dataset")] ? Q.get("dataset") : DATASET;
+const DS_KEY = hasKey(DATASETS, Q.get("dataset")) ? Q.get("dataset") : DATASET;
 const DS = DATASETS[DS_KEY];
 
 // 動的等高線は source-layer 名を自分で決められるので、1 つに固定する。
@@ -1184,12 +1314,12 @@ const SELECTED_CONTOUR_LAYER = "contour-selected";
  * line-opacity を **ON/OFF の唯一のつまみ**にしたいので、色の側に alpha を
  * 混ぜると OFF (opacity 0) との掛け算がややこしくなるため。
  * 実効の濃さは指示の rgba とそろえてある:
- *   白 通常線 #ffffff @0.80 = rgba(255,255,255,0.80)
- *   黒 通常線 #1e1e1e @0.75 = rgba(30,30,30,0.75)
+ *   白 主曲線 #ffffff @0.80 = rgba(255,255,255,0.80)
+ *   黒 主曲線 #1e1e1e @0.75 = rgba(30,30,30,0.75)
  * 「標準」は v1.9-q の値そのまま (#c2703c @0.85 / #8a3b0b @0.95)。
  *
  * ★ 選択等高線 (--sel) と測線・カーソルには適用しない (指示 11 節)。
- *   識別色なので、通常線と同じ色になると水位が読めなくなる。 */
+ *   識別色なので、主曲線と同じ色になると水位が読めなくなる。 */
 const CONTOUR_STYLES = {
   std:   { label: "標準", minor: { color: "#c2703c", opacity: 0.85 },
                           index: { color: "#8a3b0b", opacity: 0.95 } },
@@ -1202,7 +1332,7 @@ const CONTOUR_STYLE_DEFAULT = "std";
 
 /* --- v1.9.2-q: 等高線の線幅 (指示 3 節) -------------------------------------
  * 航空写真を覆いすぎないよう、v1.9.1-q の線幅に CONTOUR_WIDTH_SCALE を掛ける。
- * ズーム連動の折れ点 (z11/14/16/20) と、通常線 : 主曲線の比は v1.9.1-q のまま。
+ * ズーム連動の折れ点 (z11/14/16/20) と、主曲線 : 計曲線の比は v1.9.1-q のまま。
  * 選択等高線 (contour-selected) は水位を読む識別線なので細くしない。
  * 色・不透明度・間隔・DEM の扱いは一切変えていない。 */
 const CONTOUR_WIDTH_SCALE = 0.6;
@@ -1273,6 +1403,51 @@ if (location.protocol === "file:") {
     "<span style=\"opacity:.7\">手元のファイルで動かす場合は、そのフォルダを" +
     " 静的 HTTP サーバで配信してください (Range 対応は不要です)。</span>";
   throw new Error("file:// では Web Worker / ため池 JSON を使えません");
+}
+
+/* v1.9.7-q: 地図を描けないときに、枠だけの画面にしない。
+ * WebGL が使えない端末・設定 (ハードウェア アクセラレーションが切ってある、古いブラウザなど) では、
+ * v1.9.6-q までは何も表示されず「サイトが落ちている」と受け取られるおそれがあった (評価報告書 11/30)。
+ * 地図を作る前に WebGL の文脈が取れるかを試し、取れなければ理由を出して止める。
+ * Map の作成そのものが例外になったときも同じ箱を出す (makeMap の中)。
+ * 文は textContent で入れる (例外の文面を HTML にしない)。問い合わせ先は決まったら FATAL_CONTACT に書く。 */
+const FATAL_CONTACT = "";      // 例: "問い合わせ: ○○ (メール)"。空なら出さない
+function showFatal(detail) {
+  const el = $("nodata");
+  el.style.display = "block";
+  el.textContent = "";
+  const b = document.createElement("b");
+  b.textContent = "地図を表示できません";
+  el.appendChild(b);
+  const lines = [
+    "このブラウザでは、地図の描画に使う WebGL が使えません。",
+    "別のブラウザ (Chrome・Edge・Safari・Firefox の新しい版) で開くか、",
+    "ブラウザの設定でハードウェア アクセラレーション (グラフィック アクセラレーション) が",
+    "有効になっているかを確認してください。",
+  ];
+  if (FATAL_CONTACT) lines.push("", FATAL_CONTACT);
+  for (const t of lines) { el.appendChild(document.createElement("br")); el.appendChild(document.createTextNode(t)); }
+  if (detail) {
+    const d = document.createElement("div");
+    d.style.opacity = ".7"; d.style.marginTop = "8px"; d.style.fontSize = "12px";
+    d.textContent = "詳細: " + detail;
+    el.appendChild(d);
+  }
+  // 診断パネルにも残す。起動の途中なので、診断の部品がまだ使えなくても止めない。
+  try { showError("地図を表示できません: " + detail); } catch (e) { /* 起動の途中 */ }
+  console.error("[v1.6] 地図を表示できません:", detail);
+}
+function webglAvailable() {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch (e) {
+    return false;
+  }
+}
+if (!webglAvailable()) {
+  showFatal("WebGL の文脈を作れません");
+  throw new Error("WebGL が使えないため地図を作れません");
 }
 
 /* ==========================================================================
@@ -1440,7 +1615,7 @@ function contourUrl(dsKey) {
      *   v1.6 の IS_INDEX / selectedContourFilter / nearestContour /
      *   水位スライダ / 測線ラベルが **1 行も直さずに動く**。 */
     elevationKey: "elev",
-    levelKey: "is_index",                 // 0 = 通常等高線 / 1 以上 = 主曲線
+    levelKey: "is_index",                 // 0 = 主曲線 (細い線) / 1 以上 = 計曲線 (太い線)
     contourLayer: CONTOUR_SOURCE_LAYER,
     overzoom: 0,                          // DEM が 256px なので等高線タイル z = DEM タイル z
     buffer: 1,                            // 隣タイルへ 1px はみ出して継ぎ目を消す
@@ -1448,7 +1623,7 @@ function contourUrl(dsKey) {
 }
 const CONTOUR_TILE_URL = contourUrl(DS_KEY);
 
-/** そのズームで実際に使われている [通常, 主曲線] の間隔 [m]。
+/** そのズームで実際に使われている [主曲線, 計曲線] の間隔 [m]。
  *  thresholds 表は「そのズーム以下で最大のキー」が使われる規則なので、それを引く。
  *  v1.6 では PMTiles の feature 自身が interval 属性を持っていたが (0.5 か 1 の
  *  固定値)、動的等高線は持たない。ズームで変わるので表から引き直す。 */
@@ -1469,15 +1644,19 @@ const isIndexOf = (p) => p.is_index === true || p.is_index === 1 || p.is_index =
 /* 標高 0 m の線だけを落とす filter 部品 (v1.8-q)。
  * 等高線データ自体は加工しないので、?zero=1 ですぐ見比べられる。 */
 const NOT_ZERO = ["!=", ["get", "elev"], 0];
-/** 通常線 / 主曲線の filter。0 m を落とすかどうかだけが可変。 */
+/** 主曲線 / 計曲線の filter。0 m を落とすかどうかだけが可変。 */
 function contourFilter(isIndexLayer) {
   const base = isIndexLayer ? IS_INDEX : ["!", IS_INDEX];
   return HIDE_ZERO_CONTOUR ? ["all", base, NOT_ZERO] : base;
 }
 
+/* 共通の出典。等高線とため池の source に付けるので、背景が何でも (なし・外部でも) 必ず出る。
+ * v1.9.7-q: 背景ごとの出典 (BASEMAPS の attrib) は背景の source に分けた。表示中の背景の分だけが足される。
+ * 地理院タイルは「国土地理院」等の表記と地理院タイル一覧ページへのリンクが要る (一覧の「ご利用について」)。
+ * ため池一覧は提供者と加工した旨を書く (時点は県の新しいデータに替えるときに入れる)。 */
 const ATTRIB =
   '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院タイル</a>' +
-  ' / 林野庁 能登地域2024 DEM (PDL1.0) / 農業用ため池一覧' +
+  ' / 林野庁 能登地域2024 DEM (PDL1.0) / 農林水産省「農業用ため池一覧」を加工して作成' +
   ' / 等高線生成: maplibre-contour (numpng 対応版, BSD-3-Clause)';
 
 /** 選択水位 v の等高線だけを通す filter (v1.5 と同じ。feature-state は使わない)。 */
@@ -1509,17 +1688,23 @@ function basemapStyleParts(basemapKey) {
   for (const [key, b] of Object.entries(BASEMAPS)) {
     for (const p of (b.parts || [])) {
       const id = bmId(key, p);
+      // v1.9.7-q: 出典はその背景 (またはそのズーム帯) の分だけ。共通の出典は等高線・ため池の source にある
       const src = {
         type: "raster", tiles: [p.url], tileSize: 256,
-        minzoom: 0, maxzoom: p.maxzoom || BASEMAP_MAXZOOM, attribution: ATTRIB,
+        minzoom: 0, maxzoom: p.maxzoom || BASEMAP_MAXZOOM, attribution: p.attrib || b.attrib || "",
       };
       if (p.bounds) src.bounds = p.bounds;   // 撮影範囲の外を要求しない (指示 35 節)
       sources[id] = src;
-      layers.push({
+      const layer = {
         id: id, type: "raster", source: id,
         layout: { visibility: key === basemapKey ? "visible" : "none" },
         paint: { "raster-brightness-min": 0, "raster-brightness-max": 1 },
-      });
+      };
+      // v1.9.7-q: ズームで出典が変わる背景 (全国最新写真) は、layer のズーム範囲で 1 つだけ出す。
+      // 範囲の外の layer の source は MapLibre がタイルを取らず、出典にも数えない
+      if (p.zmin !== undefined) layer.minzoom = p.zmin;
+      if (p.zmax !== undefined) layer.maxzoom = p.zmax;
+      layers.push(layer);
     }
   }
   return { sources, layers };
@@ -1558,6 +1743,8 @@ function buildStyle(basemapKey) {
         cluster: true,
         clusterMaxZoom: CLUSTER_MAX_ZOOM,
         clusterRadius: CLUSTER_RADIUS,
+        // v1.9.7-q: 等高線が出ないズーム (16 未満) でも共通の出典が必ず出るように、ため池の source にも付ける
+        attribution: ATTRIB,
       },
     }),
     layers: bm.layers.concat([
@@ -1640,17 +1827,24 @@ function buildStyle(basemapKey) {
 }
 
 function makeMap(container, basemapKey, useHash) {
-  const map = new maplibregl.Map({
-    container: container,
-    style: buildStyle(basemapKey),
-    center: [136.987, 37.078],       // 能登のだいたいの中心 (ため池 bounds が来たら上書き)
-    zoom: 9,
-    maxZoom: MAP_MAXZOOM,
-    bearing: 0, pitch: 0, maxPitch: 0,
-    dragRotate: false, pitchWithRotate: false, touchPitch: false,
-    hash: useHash,
-    attributionControl: { compact: true },
-  });
+  let map;
+  try {
+    map = new maplibregl.Map({
+      container: container,
+      style: buildStyle(basemapKey),
+      center: [136.987, 37.078],       // 能登のだいたいの中心 (ため池 bounds が来たら上書き)
+      zoom: 9,
+      maxZoom: MAP_MAXZOOM,
+      bearing: 0, pitch: 0, maxPitch: 0,
+      dragRotate: false, pitchWithRotate: false, touchPitch: false,
+      hash: useHash,
+      attributionControl: { compact: true },
+    });
+  } catch (err) {
+    // v1.9.7-q: WebGL の確認は通っても、地図の作成で失敗することがある。理由を出して止める
+    showFatal((err && err.message) || String(err));
+    throw err;
+  }
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
   // v1.9.5-q: 出典は畳んだ状態 (ⓘ) で始める。全文は下の帯に常時出している (syncCredits)。
@@ -1722,7 +1916,13 @@ const MAPS = mapR ? [mapL, mapR] : [mapL];
  * 左右の地図の出典を " | " で分け、重複を除いてつなぐ。背景の切替・外部タイルの追加で
  * MapLibre が出典を書き換えるので、MutationObserver で追従する。
  * 利用者が入れた外部タイルの出典を含むので textContent で入れる。 */
+/* v1.9.7-q: 地図が動いている間は書き換えず、止まってから (moveend) 書き換える。
+ * 全国最新写真の出典はズームで長さが変わり、帯の行数が変わると地図の高さが変わる。
+ * 池へ飛ぶ途中で高さが変わると flyTo の着地点がずれる (z18 で約 1.5 m。_probe\probe_flyresize_v197q.py)。 */
+let creditsPending = false;
 function syncCredits() {
+  if (MAPS.some(m => m.isMoving())) { creditsPending = true; return; }
+  creditsPending = false;
   const parts = [];
   for (const m of MAPS) {
     const el = m.getContainer().querySelector(".maplibregl-ctrl-attrib-inner");
@@ -1739,6 +1939,8 @@ for (const m of MAPS) {
   if (el && window.MutationObserver) {
     new MutationObserver(syncCredits).observe(el, { childList: true, characterData: true, subtree: true });
   }
+  m.on("moveend", () => { if (creditsPending) setTimeout(syncCredits, 0); });
+  m.on("idle", () => { if (creditsPending) syncCredits(); });   // 念のため (moveend の時点でまだ動いていた場合)
 }
 syncCredits();
 
@@ -1752,14 +1954,26 @@ if (PANES === 1) {
 $("d-panes").textContent = PANES + " 画面";
 
 /* --------------------------------------------------------------------------
- * 左右同期 — center と zoom だけ (v1.4 / v1.5 から一切変えていない)。
+ * 左右同期 — center と zoom だけ (v1.4 / v1.5 から変えていない。v1.9.7-q で下の 1 点だけ足した)。
  * 池へ飛ぶときも「左だけ動かして右はこれで追従させる」ので、
  * animation が二重に走らない (指示 21)。
+ *
+ * v1.9.7-q: 相手がすでに同じ位置・ズームなら jumpTo しない。下の帯の出典の行数がズームで変わる
+ * (z<9 で全国最新写真の出典が長くなる) と地図の高さが変わり、止まっている側の地図が resize して
+ * MapLibre が move を出す。そこで jumpTo すると、飛んでいる最中の相手の flyTo が止まる
+ * (「次へ」で池へ送ると z≈9 で止まった。_probe\probe_flyresize_v197q.py)。
+ * resize では位置もズームも変わらないので、同じなら何もしない。
  * -------------------------------------------------------------------------- */
 let syncing = false;
+function sameCamera(a, b) {
+  const p = a.getCenter(), q = b.getCenter();
+  return Math.abs(p.lng - q.lng) < 1e-9 && Math.abs(p.lat - q.lat) < 1e-9
+         && Math.abs(a.getZoom() - b.getZoom()) < 1e-9;
+}
 function link(src, dst) {
   src.on("move", () => {
     if (syncing) return;
+    if (sameCamera(src, dst)) return;
     syncing = true;
     dst.jumpTo({ center: src.getCenter(), zoom: src.getZoom(), bearing: 0, pitch: 0 });
     syncing = false;
@@ -2608,14 +2822,44 @@ window.addEventListener("resize", () => {
  * ここには v1.9.1-q で足した 3 つ (明るさ / 等高線の ON・色 / 診断の折りたたみ) の
  * 配線もまとめてある。画面数の切り替えだけが v1.5 のまま。
  * ========================================================================== */
-/** side は "left" / "right"。side 指定のある背景はその画面にだけ出す (指示 29 節)。 */
-function fillBaseSelect(sel, current, side) {
-  for (const [key, b] of Object.entries(BASEMAPS)) {
-    if (b.side && b.side !== side) continue;
-    const o = document.createElement("option");
-    o.value = key; o.textContent = b.label; o.selected = (key === current);
-    sel.appendChild(o);
+/** v1.9.7-q: 選択肢を種類の見出し (optgroup) ごとに並べる。side は "left" / "right"。
+ *  side 指定のある背景はその画面にだけ出す (指示 29 節)。
+ *  左は「最新の写真」、右は「緊急撮影」を先頭に (その画面の役割の地図をいちばん上に)。
+ *  緊急撮影は災害ごとに見出しを分ける (EMERGENCY_EVENTS の順 = 新しい災害が先)。 */
+function basemapGroups(side) {
+  const order = side === "right" ? ["emergency", "latest", "terrain", "map"]
+                                 : ["latest", "emergency", "terrain", "map"];
+  const groups = [];
+  for (const kind of order) {
+    const keys = Object.keys(BASEMAPS).filter((k) => BASEMAPS[k].kind === kind
+      && (!BASEMAPS[k].side || BASEMAPS[k].side === side));
+    if (kind === "emergency") {
+      for (const [ev, e] of Object.entries(EMERGENCY_EVENTS)) {
+        const ks = keys.filter((k) => BASEMAPS[k].event === ev);
+        if (ks.length) groups.push({ label: BASEMAP_KINDS.emergency + ": " + e.name, keys: ks });
+      }
+    } else if (keys.length) {
+      groups.push({ label: BASEMAP_KINDS[kind], keys: keys });
+    }
   }
+  return groups;
+}
+function appendBaseGroups(sel, side) {
+  for (const g of basemapGroups(side)) {
+    const og = document.createElement("optgroup");
+    og.label = g.label;
+    for (const key of g.keys) {
+      const o = document.createElement("option");
+      o.value = key;
+      o.textContent = BASEMAPS[key].opt || BASEMAPS[key].label;
+      og.appendChild(o);
+    }
+    sel.appendChild(og);
+  }
+}
+function fillBaseSelect(sel, current, side) {
+  appendBaseGroups(sel, side);
+  sel.value = current;
 }
 
 /* --- 右の背景 select。標準地図とユーザー追加地図を optgroup で分ける ------
@@ -2632,17 +2876,12 @@ function rebuildBaseRSelect() {
     o.textContent = text;         // ★ textContent。innerHTML にしない
     return o;
   };
-  const g1 = document.createElement("optgroup");
-  g1.label = "標準地図";
-  for (const [key, b] of Object.entries(BASEMAPS)) {
-    if (b.side && b.side !== "right") continue;
-    g1.appendChild(mkOpt(key, b.label));
-  }
-  sel.appendChild(g1);
+  // v1.9.7-q: 標準の背景は種類の見出しごと (緊急撮影が先頭)。利用者が足した地図は最後の「外部」
+  appendBaseGroups(sel, "right");
 
   if (CUSTOM_BASEMAPS.length) {
     const g2 = document.createElement("optgroup");
-    g2.label = "ユーザー追加地図";
+    g2.label = CUSTOM_GROUP_LABEL;
     for (const c of CUSTOM_BASEMAPS) g2.appendChild(mkOpt(c.id, c.name));
     sel.appendChild(g2);
   }
@@ -2905,7 +3144,7 @@ function deleteCustom(id) {
   const c = customById(id);
   if (!c) return;
   // 追加指示 47 節。消えるのはこのブラウザの設定だけ
-  if (!window.confirm("「" + c.name + "」をユーザー追加地図から削除しますか？\n"
+  if (!window.confirm("「" + c.name + "」を追加した地図から削除しますか？\n"
                       + "(このブラウザに保存した設定だけを消します)")) return;
   const wasSelected = (rightBaseKey === id);
   removeCustomLayer(id);
@@ -3059,15 +3298,17 @@ const pondCoordKey = (p) => p.lat.toFixed(6) + "," + p.lon.toFixed(6);
 function shareState() {
   const out = [];                                    // [key, value] の並び。順番を固定する
   let customDropped = false;
-  if (Q.get("dataset") && DATASETS[Q.get("dataset")]) out.push(["dataset", Q.get("dataset")]);
+  if (hasKey(DATASETS, Q.get("dataset"))) out.push(["dataset", Q.get("dataset")]);
   if (selectedPond) out.push(["pond", pondCoordKey(selectedPond)]);
   if (selectedWaterLevel !== null) out.push(["wl", fmtElev(selectedWaterLevel)]);
-  const base = (k, key, def) => {
-    if (!BASEMAPS[key]) { customDropped = true; return; }      // 外部タイルは共有できない
-    if (key !== def) out.push([k, key]);
+  // v1.9.7-q: 背景は既定と同じでも必ず書く。災害が起きて右の既定を新しい緊急撮影に替えても、
+  // それまでに配ったリンクが同じ写真の組み合わせで開くように (指示1 の要件 6)。
+  const base = (k, key) => {
+    if (!hasKey(BASEMAPS, key)) { customDropped = true; return; }      // 外部タイルは共有できない
+    out.push([k, key]);
   };
-  base("l", leftBaseKey, BASE_L_DEFAULT);
-  if (mapR) base("r", rightBaseKey, BASE_R_DEFAULT);
+  base("l", leftBaseKey);
+  if (mapR) base("r", rightBaseKey);
   if (mapR && viewMode === "single") {
     out.push(["view", swipeOn ? "swipe" : "single"]);
     if (swipeOn && swipe.dir === "tb") out.push(["swipe", "tb"]);
@@ -3096,11 +3337,11 @@ function buildShareText() {
     lines.push("水位: " + fmtElev(selectedWaterLevel) + " m（等高線からの読み取り。参考値）");
   }
   if (mapR && viewMode === "single" && !swipeOn) {
-    lines.push("表示: " + basemapName(leftBaseKey));
+    lines.push("表示: " + basemapTitle(leftBaseKey));
   } else if (mapR) {
-    lines.push("表示: 左 " + basemapName(leftBaseKey) + " ／ 右 " + basemapName(rightBaseKey));
+    lines.push("表示: 左 " + basemapTitle(leftBaseKey) + " ／ 右 " + basemapTitle(rightBaseKey));
   } else {
-    lines.push("表示: " + basemapName(leftBaseKey));
+    lines.push("表示: " + basemapTitle(leftBaseKey));
   }
   const d = new Date(), z = (n) => String(n).padStart(2, "0");
   lines.push("作成: " + d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()));
@@ -3163,16 +3404,16 @@ document.addEventListener("keydown", (e) => {
 /** 共有リンクの「見え方」の復元。地図の layer ができてから呼ぶ (setBasemap は layer が要る)。 */
 function applyShareView() {
   const l = Q.get("l"), r = Q.get("r");
-  if (l && BASEMAPS[l] && l !== leftBaseKey) {
+  if (hasKey(BASEMAPS, l) && l !== leftBaseKey) {
     leftBaseKey = l; $("baseL").value = l; setBasemap(paneL, l);
   }
-  if (paneR && r && BASEMAPS[r] && r !== rightBaseKey) { $("baseR").value = r; setBasemap(paneR, r); }
+  if (paneR && hasKey(BASEMAPS, r) && r !== rightBaseKey) { $("baseR").value = r; setBasemap(paneR, r); }
   const num = (k) => (Q.has(k) && /^\d{1,4}$/.test(Q.get(k))) ? Number(Q.get(k)) : null;
   const bl = num("bl"), br = num("br");
   if (bl !== null && paneL.setBrightness) paneL.setBrightness(bl);       // 0〜500 に丸められる
   if (br !== null && paneR && paneR.setBrightness) paneR.setBrightness(br);
   const ct = Q.get("ct");
-  if (ct === "off" || (ct && CONTOUR_STYLES[ct])) {
+  if (ct === "off" || hasKey(CONTOUR_STYLES, ct)) {
     if (ct === "off") contourOn = false; else contourStyleKey = ct;
     applyContourStyle();
   }
@@ -3311,7 +3552,7 @@ bindBrightness(paneR, "R");
  *   source も feature も残す (指示 9 節)。
  *
  * ★ 選択等高線 (contour-selected) は OFF でも消さない。指示 8 節が消すのは
- *   通常等高線・主曲線・等高線ラベルの 3 つで、選択線は挙がっていない。
+ *   主曲線・計曲線・等高線ラベルの 3 つで、選択線は挙がっていない。
  *   線を減らしたうえで選んだ水位だけを見たい場面があるので残す方が役に立つ。
  *
  * ★ 色変更は setPaintProperty だけ。DEM 再取得も contour 再計算も
@@ -3337,7 +3578,7 @@ $("ctOn").checked = contourOn;
 $("ctColor").value = contourStyleKey;
 $("ctOn").onchange = (e) => { contourOn = e.target.checked; applyContourStyle(); };
 $("ctColor").onchange = (e) => {
-  contourStyleKey = CONTOUR_STYLES[e.target.value] ? e.target.value : CONTOUR_STYLE_DEFAULT;
+  contourStyleKey = hasKey(CONTOUR_STYLES, e.target.value) ? e.target.value : CONTOUR_STYLE_DEFAULT;
   applyContourStyle();
 };
 
@@ -3489,21 +3730,39 @@ function layoutTags() {
   box.style.top = best[1].toFixed(0) + "px";
 }
 
+/** 地図名 (種類の後に出す部分)。緊急撮影は災害の短い名前を前に付ける。 */
 function basemapName(key) {
-  if (BASEMAPS[key]) return BASEMAPS[key].label;
+  if (hasKey(BASEMAPS, key)) {
+    const b = BASEMAPS[key];
+    const ev = b.kind === "emergency" && hasKey(EMERGENCY_EVENTS, b.event) ? EMERGENCY_EVENTS[b.event].short + " " : "";
+    return ev + b.label;
+  }
   const c = customById(key);
   return c ? c.name : String(key);
 }
-/** v1.9.5-q: 画面ラベル「左｜地図名」。地図名は textContent で入れる (利用者が付けた名前がある)。 */
+/** v1.9.7-q: 種類の名前 (最新の写真 / 緊急撮影 / 地形 / 地図 / 外部)。「なし」は「背景」。 */
+function basemapKind(key) {
+  if (key === "none") return "背景";
+  if (hasKey(BASEMAPS, key)) return BASEMAP_KINDS[BASEMAPS[key].kind] || "";
+  return customById(key) ? BASEMAP_KINDS.custom : "";
+}
+/** v1.9.7-q: 「種類｜地図名」。画面ラベル・スワイプの札・要約文で同じ書き方を使う。 */
+function basemapTitle(key) {
+  const k = basemapKind(key);
+  return (k ? k + "｜" : "") + basemapName(key);
+}
+/** v1.9.5-q: 画面ラベル「左｜地図名」→ v1.9.7-q で「種類｜地図名」(案B)。
+ *  左右は画面の位置で分かるので、ラベルの頭は種類にした (上部バーの「左:」「右:」とスワイプの札は位置のまま)。
+ *  地図名は textContent で入れる (利用者が付けた名前がある)。 */
 function updatePaneLabels() {
   const put = (id, key) => {
     const el = $(id);
     if (!el || !el.querySelector(".side")) return;      // ?panes=1 の右は文言を差し替えてある
     let bm = el.querySelector(".bm");
     if (!bm) { bm = document.createElement("span"); bm.className = "bm"; el.appendChild(bm); }
-    const name = basemapName(key);
-    bm.textContent = name;
-    el.title = el.querySelector(".side").textContent + ": " + name;
+    el.querySelector(".side").textContent = basemapKind(key);
+    bm.textContent = basemapName(key);
+    el.title = (el.id === "paneLabelL" ? "左" : "右") + ": " + basemapTitle(key);
   };
   put("paneLabelL", leftBaseKey);
   if (mapR) put("paneLabelR", rightBaseKey);
@@ -3518,8 +3777,8 @@ function updateSwipeTags() {
     el.append(b, " " + name);          // ★ textContent 相当。利用者の地図名を HTML にしない
     el.title = head + " " + name;
   };
-  put($("swTagBase"), lr ? "基準(左)" : "基準(上)", basemapName(leftBaseKey));
-  put($("swTagCmp"), lr ? "比較(右)" : "比較(下)", basemapName(rightBaseKey));
+  put($("swTagBase"), lr ? "基準(左)" : "基準(上)", basemapTitle(leftBaseKey));
+  put($("swTagCmp"), lr ? "比較(右)" : "比較(下)", basemapTitle(rightBaseKey));
   layoutTags();                        // 地図名で幅が変わるので置き直す
 }
 // 明るさの最小化・展開、ため池の選択・解除、診断の開閉でパネルの大きさが変わったら
