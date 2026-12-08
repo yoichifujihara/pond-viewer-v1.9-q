@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.7-q (APP_BUILD)。
+<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.8-q (APP_BUILD)。
      公開先は pond-viewer-v1.9-q のまま (URL は変えない運用)。 -->
-<meta name="pondatlas-build" content="v1.9.7-q">
+<meta name="pondatlas-build" content="v1.9.8-q">
 <title>ため池防災Webビューア | v1.9-q</title>
 <!-- v1.9-q: 外部 CDN (unpkg) をやめ、MapLibre GL JS 5.24.0 を vendor/ へ同梱した。
      公開サイトの表示を自分たちの管理下に置くため。LICENSE も同梱している。
@@ -474,6 +474,20 @@ body { display:flex; flex-direction:column; }
   font-size:13px; line-height:1.9; display:none; max-width:640px; }
 #nodata code { background:rgba(0,0,0,0.35); padding:1px 5px; border-radius:3px; }
 
+/* v1.9.8-q: 等高線の一部が読み込めていないことを、画面ごとに知らせる。
+ * 左上は画面ラベルと諸元、右上 (右画面) は診断チップがあるので、ラベルの段の下の右端に出す。
+ * 地図の操作を邪魔しないよう箱は pointer-events:none、押せるのはボタンだけ。 */
+.cgap { position:absolute; z-index:7; top:40px; right:8px; max-width:calc(100% - 270px); min-width:190px;
+  display:none; flex-direction:column; align-items:flex-start; gap:3px;
+  background:rgba(120,80,10,0.94); color:#fff; padding:6px 10px; border-radius:6px;
+  font-size:12px; line-height:1.4; box-shadow:0 2px 8px rgba(0,0,0,0.35); pointer-events:none; }
+.cgap.show { display:flex; }
+.cgap .msg { font-weight:700; }
+.cgap .sub { font-size:11px; opacity:.9; }
+.cgap button { pointer-events:auto; font-size:11px; padding:2px 8px; margin-top:2px; display:none; }
+.cgap.gaveup button { display:inline-block; }
+body.vm-single #paneR .cgap, body.vm-swipe #paneR .cgap { display:none; }
+
 /* v1.8-q: DEM が継続的に取れないときだけ出す帯。
    地図やため池は使えるままなので、覆い隠さない細い表示にとどめる。 */
 #demwarn { position:absolute; z-index:45; left:50%; top:54px; transform:translateX(-50%);
@@ -549,7 +563,7 @@ body.vm-swipe #swipeBar { display:flex; }
 <body>
 
 <div id="topbar">
-  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.7-q">GitHub Pages 試験運用版 v1.9-q</span></span>
+  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.8-q">GitHub Pages 試験運用版 v1.9-q</span></span>
   <!-- v1.9.4-q: 機能ごとに枠でまとめた。見出しは案内カード (#intro) の
        「探す / 見比べる / 見やすくする」と同じ。中の要素の ID と動作は変えていない。 -->
   <div class="tgrp" id="tgSearch" role="group" aria-label="探す" data-cap="探す">
@@ -607,6 +621,7 @@ body.vm-swipe #swipeBar { display:flex; }
 <div id="wrap">
   <div class="pane" id="paneL">
     <div class="pane-label" id="paneLabelL"><span class="side">左</span></div>
+    <div class="cgap" id="cgapL" role="status" aria-live="polite"><span class="msg"></span><span class="sub"></span><button type="button">もう一度読み込む</button></div>
     <div id="mapL" class="map"></div>
     <div class="overlay" id="ovL"></div>
     <div id="infoCol">
@@ -647,6 +662,7 @@ body.vm-swipe #swipeBar { display:flex; }
   </div>
   <div class="pane" id="paneR">
     <div class="pane-label" id="paneLabelR"><span class="side">右</span></div>
+    <div class="cgap" id="cgapR" role="status" aria-live="polite"><span class="msg"></span><span class="sub"></span><button type="button">もう一度読み込む</button></div>
     <div id="mapR" class="map"></div>
     <div class="overlay" id="ovR"></div>
     <button type="button" id="diag-chip" aria-expanded="false"
@@ -665,6 +681,8 @@ body.vm-swipe #swipeBar { display:flex; }
         <dt>&nbsp;&nbsp;DEM 参照 (延べ)</dt><dd id="d-demref">-</dd>
         <dt>&nbsp;&nbsp;DEM 取得 (網)</dt><dd id="d-net">-</dd>
         <dt>&nbsp;&nbsp;生成失敗</dt><dd id="d-cache">-</dd>
+        <dt>&nbsp;&nbsp;標高データなし</dt><dd id="d-nodem">-</dd>
+        <dt>&nbsp;&nbsp;線の間隔 左/右</dt><dd id="d-gap">-</dd>
         <dt>初期表示</dt><dd id="d-first">計測中...</dd>
         <dt>直前の再描画</dt><dd id="d-idle">-</dd>
         <dt>測線ラベル 左/右</dt><dd id="d-lbl">-</dd>
@@ -863,7 +881,7 @@ body.vm-swipe #swipeBar { display:flex; }
 "use strict";
 const T0 = performance.now();
 // 内部の開発版と、画面に出す公開版。公開表記は据え置く運用 (v1.9.2-q 指示 2 節)。
-const APP_BUILD = "v1.9.7-q";
+const APP_BUILD = "v1.9.8-q";
 const APP_PUBLIC_VERSION = "v1.9-q";
 console.log("[v1.6] build " + APP_BUILD + " (公開表記 " + APP_PUBLIC_VERSION + ")");
 
@@ -889,6 +907,10 @@ console.log("[v1.6] build " + APP_BUILD + " (公開表記 " + APP_PUBLIC_VERSION
  * ★ ローカルには 1 byte も保存しない。R2 も PMTiles も使わない。 */
 const DEM_URL = "https://rinya-tiles.geospatial.jp/dem_r06eq_2025/{z}/{x}/{y}.png";
 const DEM_MAXZOOM = 18;
+/* v1.9.8-q: 標高タイル 1 枚の時間切れ [ms]。v1.9.7-q までは 15 秒。
+ * 遅い回線 (0.4 Mbps) では背景の写真と回線を取り合って 15 秒で切れ、等高線が出なかった (実測)。
+ * 切れた分は取り直すが (CONTOUR_RETRY_DELAYS)、取り直しも同じ時間で切れるので、ここを延ばす。 */
+const DEM_TIMEOUT_MS = 30000;
 // DEM が存在する範囲 [w, s, e, n]。z11 のタイルを総当たりして外接矩形を取った (v1.7-q)。
 // source に bounds を入れておけば MapLibre が範囲外を要求しないので、
 // 能登の外へパンしたときの 404 の山を防げる。
@@ -1230,6 +1252,16 @@ const GLYPH_FONT = ["Noto Sans Regular"];
 
 // v1.6 の SRC_MINZOOM / SRC_MAXZOOM (PMTiles 側のズーム範囲) は DEM_MAXZOOM に置き換えた。
 const MAP_MAXZOOM = 20;
+/* v1.9.8-q: 描画の倍率の上限。倍率 3 の端末 (スマホ・高解像度のノート PC) では
+ * 描く画素が 9 倍になり、地図が重くなる。上限で切ると画素は 4/9 (上限 2) または 1/4 (1.5) になる。
+ * 線と写真がわずかに甘くなるだけで、等高線の計算や取得する標高タイルの枚数は変わらない。
+ * ?pr=1.5 のように URL で一時的に変えられる (見比べ用。0.5〜4 の範囲外は無視)。 */
+const PIXEL_RATIO_MAX = 2;
+function pixelRatioCap() {
+  const q = Number(new URLSearchParams(location.search).get("pr"));
+  const cap = (Number.isFinite(q) && q >= 0.5 && q <= 4) ? q : PIXEL_RATIO_MAX;
+  return Math.min(window.devicePixelRatio || 1, cap);
+}
 
 /* --- v1.6 で足した定数 --------------------------------------------------- */
 
@@ -1564,7 +1596,7 @@ let demSource;
 try {
   demSource = new mlcontour.DemSource({
     url: DEM_URL, encoding: "numpng", maxzoom: DEM_MAXZOOM,
-    worker: WORKER_ON, cacheSize: 200, timeoutMs: 15000,
+    worker: WORKER_ON, cacheSize: 200, timeoutMs: DEM_TIMEOUT_MS,
   });
 } catch (e) {
   // Worker が作れない環境でも等高線だけは出す (UI は止まりやすくなる)
@@ -1572,7 +1604,7 @@ try {
   WORKER_ON = false;
   demSource = new mlcontour.DemSource({
     url: DEM_URL, encoding: "numpng", maxzoom: DEM_MAXZOOM,
-    worker: false, cacheSize: 200, timeoutMs: 15000,
+    worker: false, cacheSize: 200, timeoutMs: DEM_TIMEOUT_MS,
   });
 }
 /* ★★ 左右共有でこれを入れないと右画面の等高線が丸ごと消える ★★
@@ -1594,9 +1626,13 @@ try {
  *
  * setupMaplibre() はこの 2 本を addProtocol するだけなので、自分で登録する。 */
 const rawContourProtocol = demSource.contourProtocol;
+/* v1.9.8-q: 線が 1 本も無いタイル (無効値だけ・海・平らな所) を数える。
+ * 中身の無いベクタタイルは数十バイト以下なので、大きさで見分ける (診断の数だけ。画面には出さない)。 */
+const EMPTY_TILE_BYTES = 64;
 function contourProtocolShared(params, abortController) {
   return Promise.resolve(rawContourProtocol(params, abortController)).then((res) => {
     if (!res || !res.data || typeof res.data.byteLength !== "number") return res;
+    try { if (res.data.byteLength < EMPTY_TILE_BYTES) fetched.empty++; } catch (e) { /* 起動中 */ }
     return Object.assign({}, res, { data: res.data.slice(0) });
   });
 }
@@ -1835,6 +1871,7 @@ function makeMap(container, basemapKey, useHash) {
       center: [136.987, 37.078],       // 能登のだいたいの中心 (ため池 bounds が来たら上書き)
       zoom: 9,
       maxZoom: MAP_MAXZOOM,
+      pixelRatio: pixelRatioCap(),        // v1.9.8-q: 倍率の上限
       bearing: 0, pitch: 0, maxPitch: 0,
       dragRotate: false, pitchWithRotate: false, touchPitch: false,
       hash: useHash,
@@ -3993,16 +4030,20 @@ for (const m of MAPS) {
  *   「取り直しの有無」の判定には使えない (CDP の Network で数えること)。
  *   逆に「DEM 参照 (延べ) >> DEM 取得 (網)」であれば、
  *   DemSource のキャッシュと左右共有が効いていることを意味する。 */
-const fetched = { req: 0, demref: 0, net: 0, fail: 0, aborted: 0, outside: 0 };
+const fetched = { req: 0, demref: 0, net: 0, fail: 0, aborted: 0, outside: 0,
+                  nodem: 0, empty: 0, retry: 0, recovered: 0 };   // v1.9.8-q: nodem 以降を足した
 const demUrlsSeen = new Set();
 function renderFetched() {
   $("d-req").textContent = fetched.req + " 枚";
   $("d-demref").textContent = fetched.demref + " 枚";
   $("d-net").textContent = demUrlsSeen.size + " 枚 / " + fmtBytes(fetched.net);
   const fe = $("d-cache");
-  fe.textContent = fetched.fail + " 枚 (範囲外 " + fetched.outside
+  fe.textContent = fetched.fail + " 枚 (取り直し " + fetched.retry + " / 回復 " + fetched.recovered
                  + " / 中断 " + fetched.aborted + ")";
-  fe.className = fetched.fail ? "ng" : "";
+  fe.className = (typeof gapCount === "function" && gapCount() > 0) ? "ng" : "";
+  const fn = $("d-nodem");
+  if (fn) fn.textContent = "404 " + fetched.nodem + " 枚 / 範囲外 " + fetched.outside
+                        + " / 線のないタイル " + fetched.empty;
   updateDiagMark();
 }
 renderFetched();
@@ -4061,55 +4102,217 @@ function reviewDemWarn(why) {
   if (demWarnShown) { el.className = "ng"; el.textContent = "NG (連続失敗 " + demFailStreak + ")"; }
   updateDiagMark();
 }
+/* v1.9.8-q: 等高線タイルの失敗を 4 つに分ける (改修前は 404 をすべて「範囲外」にしていた)。
+ *   (a) 提供範囲の外  … DEM_BOUNDS と重ならないタイルの 404。数えるだけ (source の bounds があるので本来来ない)
+ *   (b) 範囲内の 404  … 海などで本当に DEM が無いことが多いが、欠落のこともある。診断に件数を出す。
+ *                       画面には出さない (能登の池は海沿いが多く、出すと常に出てしまう)
+ *   (c) データなし    … 取れたが線が 1 本も無い (無効値だけ・海・平ら)。contourProtocolShared で数えるだけ
+ *   (d) 想定外の欠落  … 時間切れ・通信断・5xx など。**取り直し**、直らなければ画面ごとに知らせる
+ * maplibre-contour は中央の DEM が取れないとき "Bad response: 404 for <URL>" / "timed out" /
+ * fetch の例外を投げる (隣の 8 枚の失敗は握りつぶして端を無効値にする)。MapLibre は error に tile を付けてくる。 */
+const CONTOUR_SOURCE = "contours";               // 等高線の source の id (style と同じ)
+function tileIntersectsDem(t) {
+  if (!t) return true;
+  const n = 1 << t.z;
+  const w = t.x / n * 360 - 180, e = (t.x + 1) / n * 360 - 180;
+  const lat = (y) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI;
+  const nN = lat(t.y), sS = lat(t.y + 1);
+  return !(e < DEM_BOUNDS[0] || w > DEM_BOUNDS[2] || nN < DEM_BOUNDS[1] || sS > DEM_BOUNDS[3]);
+}
+/** 失敗の種類: "outside" (a) / "nodem" (b) / "aborted" (取り消し) / "fail" (d) */
+function classifyContourFail(why, tid) {
+  const msg = String(why == null ? "" : why);
+  if (/\b404\b/.test(msg)) return tileIntersectsDem(tid) ? "nodem" : "outside";
+  if (/\baborted\b|AbortError/i.test(msg)) return "aborted";
+  return "fail";
+}
+/** 互換: 範囲外か (v1.8-q の名前。自動確認が呼ぶ)。404 は (a) か (b) で、どちらも障害ではない。 */
+function isOutOfRange(why) {
+  const c = classifyContourFail(why, null);
+  return c === "outside" || c === "nodem";
+}
+
+/* (d) の取り直し。画面ごとに、取れなかったタイルを覚えておき、
+ * 1 秒に 1 枚ずつ、画面の中央に近いものから map.refreshTiles() で読み込み直させる。
+ * 1 タイル CONTOUR_RETRY_DELAYS の回数まで (2 回)。間隔を空ける。無限には繰り返さない。
+ * 取り直しても標高タイルの取得は 1 回ずつ増えるだけ (maplibre-contour は失敗をキャッシュしないので、
+ * 読み込み直すと本当に取りに行く)。成功すると MapLibre が sourcedata に tile を付けて知らせるので、そこで消す。 */
+const CONTOUR_RETRY_DELAYS = [3000, 10000];       // 1 回目・2 回目の取り直しまでの待ち [ms]
+var gaps = new Map();     // Map -> Map<"z/x/y", {tid, tries, due, why}>。var: 上の renderFetched() が先に呼ぶため (const だと TDZ)
+function gapsOf(m) { if (!gaps.has(m)) gaps.set(m, new Map()); return gaps.get(m); }
+function gapCount() { if (!gaps) return 0; let n = 0; for (const g of gaps.values()) n += g.size; return n; }
+function tileKey(t) { return t.z + "/" + t.x + "/" + t.y; }
+function tileCenterLngLat(t) {
+  const n = 1 << t.z;
+  const lng = (t.x + 0.5) / n * 360 - 180;
+  const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (t.y + 0.5) / n))) * 180 / Math.PI;
+  return [lng, lat];
+}
+function tileInView(m, t) {
+  const b = m.getBounds(), n = 1 << t.z;
+  const w = t.x / n * 360 - 180, e = (t.x + 1) / n * 360 - 180;
+  const lat = (y) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI;
+  return !(e < b.getWest() || w > b.getEast() || lat(t.y) < b.getSouth() || lat(t.y + 1) > b.getNorth());
+}
+
 function noteContourOk() {
   demFailStreak = 0;
   setDemWarn(false);
 }
-/** DEM が存在しない場所か (範囲外)。配信元の異常ではない。 */
-function isOutOfRange(why) {
-  return /\b404\b/.test(String(why == null ? "" : why));
-}
-function noteContourFail(why) {
-  if (isOutOfRange(why)) {
-    // 範囲外。連続失敗にも数えないので、海上へパンしても帯は出ない。
-    fetched.outside++;
+function noteContourFail(why, m, tid) {
+  const kind = classifyContourFail(why, tid);
+  if (kind === "outside" || kind === "nodem") {
+    // 範囲外・DEM の無い場所。連続失敗にも数えないので、海上へパンしても帯は出ない。
+    if (kind === "outside") fetched.outside++; else fetched.nodem++;
     renderFetched();
     return;
   }
+  if (kind === "aborted") { fetched.aborted++; renderFetched(); return; }
   fetched.fail++;
   demFailStreak++;
-  console.warn("[v1.8-q] 等高線タイルを取得できません (" + demFailStreak + " 連続):", why);
+  console.warn("[v1.8-q] 等高線タイルを取得できません (" + demFailStreak + " 連続):", why,
+               tid ? tileKey(tid) : "");
+  if (m && tid) {
+    const g = gapsOf(m), k = tileKey(tid);
+    const e = g.get(k) || { tid: { z: tid.z, x: tid.x, y: tid.y }, tries: 0, due: 0 };
+    e.why = String(why);
+    e.due = e.tries < CONTOUR_RETRY_DELAYS.length ? performance.now() + CONTOUR_RETRY_DELAYS[e.tries] : Infinity;
+    g.set(k, e);
+    renderGaps(m);
+  }
   if (demFailStreak >= DEM_FAIL_STREAK_LIMIT) reviewDemWarn(why);
   renderFetched();
 }
-
-// 生成の実績と DEM の参照量。数えるだけで、警告は出さない。
-demSource.onTiming((t) => {
-  if (!t) return;
-  fetched.req++;
-  fetched.demref += t.tilesUsed || 0;
-  for (const r of (t.resources || [])) {
-    if (r && r.name) demUrlsSeen.add(r.name);
-    fetched.net += (r && r.transferSize) || 0;
+function noteContourTileLoaded(m, tid) {
+  contourOkSeen = true;                       // 等高線タイルが 1 枚でも作れた = DEM へつながっている
+  const g = gapsOf(m), k = tileKey(tid);
+  if (g.delete(k)) {
+    fetched.recovered++;
+    console.info("[v1.8-q] 等高線タイルを取り直せました:", k);
+    renderGaps(m);
+    renderFetched();
   }
-  if (t.error) fetched.aborted++; else noteContourOk();
-  renderFetched();
-});
+}
+/** 画面から外れたタイルは忘れる (戻ってくれば MapLibre がまた取りに行き、失敗すればまた来る)。 */
+function forgetOutOfView(m) {
+  const g = gapsOf(m);
+  let changed = false;
+  for (const [k, e] of g) if (!tileInView(m, e.tid)) { g.delete(k); changed = true; }
+  if (changed) { renderGaps(m); renderFetched(); }
+}
+function retryTick() {
+  const now = performance.now();
+  for (const m of MAPS) {
+    const g = gapsOf(m);
+    if (!g.size || typeof m.refreshTiles !== "function") continue;
+    const c = m.getCenter();
+    let best = null, bestD = Infinity;
+    for (const e of g.values()) {
+      if (e.due > now) continue;
+      const [lng, lat] = tileCenterLngLat(e.tid);
+      const d = (lng - c.lng) * (lng - c.lng) + (lat - c.lat) * (lat - c.lat);
+      if (d < bestD) { bestD = d; best = e; }
+    }
+    if (!best) continue;
+    best.tries++;
+    best.due = Infinity;                 // 結果 (error か sourcedata) が来るまで次を予約しない
+    fetched.retry++;
+    try { m.refreshTiles(CONTOUR_SOURCE, [best.tid]); } catch (err) { console.warn("[v1.8-q] refreshTiles:", err); }
+    renderGaps(m);
+    renderFetched();
+  }
+}
+setInterval(retryTick, 1000);
 
-// 本当に取れなかったタイルだけがここへ来る。
+/** 線の間隔を、表示している等高線の標高から求める (すべての標高が倍数になる最大の候補)。 */
+const INTERVAL_CANDIDATES = [0.5, 1, 2, 5, 10, 20, 25, 50, 100, 250, 500];
+function intervalOf(feats) {
+  const els = feats.map((f) => Number(f.properties && f.properties.elev)).filter(Number.isFinite);
+  if (!els.length) return null;
+  let best = null;
+  for (const c of INTERVAL_CANDIDATES) {
+    if (els.every((v) => Math.abs(v / c - Math.round(v / c)) < 1e-6)) best = c;
+  }
+  return best;
+}
+function fmtInterval(v) { return v == null ? "線なし" : (v + " m"); }
+/** 欠けたタイルの所に、いま何 m 間隔の線が出ているか (MapLibre は親のズームの粗い線で埋めることがある)。 */
+function gapInterval(m) {
+  const cv = m.getCanvas(), W = cv.clientWidth, H = cv.clientHeight;
+  const feats = [];
+  for (const e of gapsOf(m).values()) {
+    const n = 1 << e.tid.z;
+    const lng0 = e.tid.x / n * 360 - 180, lng1 = (e.tid.x + 1) / n * 360 - 180;
+    const lat = (y) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI;
+    const a = m.project([lng0, lat(e.tid.y)]), b = m.project([lng1, lat(e.tid.y + 1)]);
+    // 隣のタイルの線が縁から入り込むので、タイルの 15% (4px 以上) 内側だけを見る
+    const ix = Math.max(4, Math.abs(b.x - a.x) * 0.15), iy = Math.max(4, Math.abs(b.y - a.y) * 0.15);
+    const x0 = Math.max(0, Math.min(a.x, b.x) + ix), x1 = Math.min(W, Math.max(a.x, b.x) - ix);
+    const y0 = Math.max(0, Math.min(a.y, b.y) + iy), y1 = Math.min(H, Math.max(a.y, b.y) - iy);
+    if (x1 - x0 < 2 || y1 - y0 < 2) continue;
+    feats.push(...m.queryRenderedFeatures([[x0, y0], [x1, y1]], { layers: CONTOUR_LAYERS }));
+  }
+  return intervalOf(feats);
+}
+/** 画面全体で表示している線の間隔 (診断用)。 */
+function viewInterval(m) {
+  if (m.getZoom() < CONTOUR_MIN_ZOOM) return null;
+  return intervalOf(m.queryRenderedFeatures({ layers: CONTOUR_LAYERS }));
+}
+function renderGaps(m) {
+  const el = $(m === mapL ? "cgapL" : "cgapR");
+  if (!el) return;
+  const g = gapsOf(m);
+  if (!g.size || m.getZoom() < CONTOUR_MIN_ZOOM) { el.classList.remove("show", "gaveup"); return; }
+  const waiting = [...g.values()].some((e) => e.tries < CONTOUR_RETRY_DELAYS.length);
+  const shown = gapInterval(m);
+  el.querySelector(".msg").textContent = "一部の等高線が未読込";
+  el.querySelector(".sub").textContent =
+    (shown == null ? "その範囲は線なし" : "その範囲は " + shown + " m 間隔の線を表示中")
+    + (waiting ? " · 読み込み直しています" : "");
+  el.classList.add("show");
+  el.classList.toggle("gaveup", !waiting);
+}
+function renderGapDiag() {
+  const el = $("d-gap");
+  if (!el) return;
+  el.textContent = MAPS.map((m) => fmtInterval(viewInterval(m)) + (gapsOf(m).size ? " (欠け " + gapsOf(m).size + ")" : "")).join(" / ");
+}
+/** 「もう一度読み込む」: その画面の欠けを、回数を数え直して取り直す。 */
+function retryGapsNow(m) {
+  const now = performance.now();
+  let i = 0;
+  for (const e of gapsOf(m).values()) { e.tries = 0; e.due = now + 300 * i++; }
+  renderGaps(m);
+}
+
+// 本当に取れなかったタイルだけがここへ来る (MapLibre は取り消しを握りつぶす)。
 for (const m of MAPS) {
   m.on("error", (e) => {
-    if (e && e.sourceId === "contours") {
-      noteContourFail((e.error && e.error.message) || e.error || "不明");
+    if (e && e.sourceId === CONTOUR_SOURCE) {
+      const tid = e.tile && e.tile.tileID && e.tile.tileID.canonical;
+      noteContourFail((e.error && e.error.message) || e.error || "不明", m,
+                      tid ? { z: tid.z, x: tid.x, y: tid.y } : null);
     }
   });
+  m.on("sourcedata", (e) => {
+    if (e && e.sourceId === CONTOUR_SOURCE && e.tile && e.tile.state === "loaded" && e.tile.tileID) {
+      noteContourTileLoaded(m, e.tile.tileID.canonical);
+    }
+  });
+  m.on("moveend", () => forgetOutOfView(m));
   // 描画が落ち着くたびに、表示の実態を見て帯の要否を決め直す。
-  m.on("idle", () => reviewDemWarn());
+  m.on("idle", () => { reviewDemWarn(); renderGaps(m); renderGapDiag(); });
+}
+for (const [id, m] of [["cgapL", mapL], ["cgapR", mapR]]) {
+  const b = $(id) && $(id).querySelector("button");
+  if (b && m) b.onclick = () => retryGapsNow(m);
 }
 
 $("resetBtn").onclick = () => {
   fetched.req = fetched.demref = fetched.net = 0;
   fetched.fail = fetched.aborted = fetched.outside = 0;
+  fetched.nodem = fetched.empty = fetched.retry = fetched.recovered = 0;
   demUrlsSeen.clear();
   demFailStreak = 0;
   bmMiss = 0;
@@ -4118,11 +4321,29 @@ $("resetBtn").onclick = () => {
   renderBmMiss();
 };
 
-/* 起動時に DEM へ 1 枚だけ当てて、接続と CORS を確かめる。
+/* DEM へ 1 枚だけ当てて、接続と CORS を確かめる。
  * v1.6 の「Range 対応」チェックの置き換え。DEM_BOUNDS の中心の z11 タイルを使う
- * (中心なら必ず存在するので、404 = 範囲外 と混ざらない)。 */
-(async function checkDem() {
+ * (中心なら必ず存在するので、404 = 範囲外 と混ざらない)。
+ *
+ * v1.9.8-q: 起動直後には取らない。初めてズーム DEM_CHECK_ZOOM (16) 以上になったときに 1 回だけ確かめる。
+ * 全域を開いただけでは標高タイルを 1 枚も取らない (配布元への負担を減らす)。
+ * そのときまでに等高線タイルが 1 枚でも作れていれば、それが接続の証拠なので、確認のための取得もしない。
+ * それまで診断の「DEM 接続」は「未確認 (拡大すると確認)」。✓ の判定には数えない (異常にもしない)。
+ * 以前は cache: "no-store" で毎回取っていた。いまはブラウザのキャッシュに任せる。 */
+const DEM_CHECK_ZOOM = 16;
+let demChecked = false, contourOkSeen = false;
+$("d-range").textContent = "未確認 (拡大すると確認)";
+async function checkDem() {
+  if (demChecked) return;
+  demChecked = true;
   const el = $("d-range");
+  if (contourOkSeen) {
+    el.className = "ok"; el.textContent = "OK (等高線を作れた)";
+    console.info("[v1.8-q] DEM 接続確認 OK: 等高線タイルの取得で確認");
+    updateDiagMark();
+    return;
+  }
+  el.textContent = "確認中...";
   const z = 11, n = 1 << z;
   const lon = (DEM_BOUNDS[0] + DEM_BOUNDS[2]) / 2;
   const lat = (DEM_BOUNDS[1] + DEM_BOUNDS[3]) / 2;
@@ -4131,7 +4352,7 @@ $("resetBtn").onclick = () => {
   const y = Math.floor((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * n);
   const url = DEM_URL.replace("{z}", z).replace("{x}", x).replace("{y}", y);
   try {
-    const res = await fetch(url, { cache: "no-store" });
+    const res = await fetch(url);
     if (res.ok) {
       const buf = await res.arrayBuffer();
       el.className = "ok";
@@ -4149,7 +4370,15 @@ $("resetBtn").onclick = () => {
     setDemWarn(true, err && err.message);
     showError("DEM タイルを取得できません: " + (err && err.message) + "\n" + url);
   }
-})();
+}
+function maybeCheckDem() {
+  if (demChecked || mapL.getZoom() < DEM_CHECK_ZOOM) return;
+  // 等高線を読み込み中なら、終わってから (成功すれば確認の取得は要らない)。次の idle でまた見る
+  try { if (!contourOkSeen && !mapL.isSourceLoaded(CONTOUR_SOURCE)) return; } catch (e) { /* source が無い */ }
+  checkDem();
+}
+// 動き終わって描画が落ち着いてから確かめる (その間に等高線が作れていれば、確認のための取得は要らない)
+mapL.on("idle", maybeCheckDem);
 </script>
 </body>
 </html>
