@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.14-q (APP_BUILD)。
+<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.15-q (APP_BUILD)。
      公開先は pond-viewer-v1.9-q のまま (URL は変えない運用)。 -->
-<meta name="pondatlas-build" content="v1.9.14-q">
+<meta name="pondatlas-build" content="v1.9.15-q">
 <title>ため池防災Webビューア | v1.9-q</title>
 <!-- v1.9.13-q: 説明文・canonical・共有カード (OGP / X)・構造化データ。題名は報文に合わせて変えない。
      説明文と構造化データには about.html の本文に書いたことだけを書く (評価・レビューは書かない)。
@@ -614,6 +614,10 @@ body.sw-tb #swTags { flex-direction:column; align-items:flex-start; }
   max-width:220px; overflow:hidden; text-overflow:ellipsis;
   background:rgba(30,42,56,.88); color:#fff; padding:2px 8px; border-radius:4px; font-size:11px; }
 .sw-tag b { color:var(--accent); font-weight:700; }
+/* v1.9.15-q: 置き場所が無いときは地図名を短く切って (… ) 置き直す。全文は title */
+#swTags.tight .sw-tag { max-width:140px; }
+/* 上下比較で縦に積むと入らないときは横に並べる */
+body.sw-tb #swTags.row { flex-direction:row; align-items:center; }
 
 #swipeBar { position:absolute; z-index:8; top:8px; left:50%; transform:translateX(-50%);
   display:none; align-items:center; gap:4px; white-space:nowrap;
@@ -842,6 +846,42 @@ body.vm-single.show-r #paneR .cgap.show { display:flex; }
   #intro { font-size:14px; }
 }
 
+/* ---- v1.9.15-q: スマホ (幅 600px 以下) の画面下を詰めて、地図を広く (利用者の指示 2026-12-09) ----------
+ * 下のパネル: 1 行目 [◀] 池の名前 [▶] [▴]、2 行目 住所、3 行目 水位。「n / N 池」は諸元を開いたときだけ。
+ * 下の帯: 1 段 [使い方のヒント ？] このサイトについて 出典 ▸ (「等高線: … 間隔」と提供者名は隠す)。
+ * 押す所 44px・文字 14px は守る。指の画面の決まり (上の節) より後に置いて上書きする。 */
+@media (max-width: 600px) {
+  /* renderPondPanel() が style.display = "block" を書くので !important */
+  #infoCol.has-pond #panel-pond { display:grid !important; grid-template-columns:44px minmax(0, 1fr) 44px 44px;
+    grid-template-areas:"prev name next ." "addr addr addr addr" "dl dl dl dl" "links links links links" "pos pos pos pos";
+    column-gap:6px; align-items:center; padding:4px 8px 0; }
+  #panel-pond .pnav { display:contents; }
+  #panel-pond #pPrev { grid-area:prev; }
+  #panel-pond #pNext { grid-area:next; }
+  #panel-pond .pname { grid-area:name; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    font-size:15px; text-align:center; }
+  #panel-pond .paddr { grid-area:addr; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    margin:0; padding:0 4px 2px; border-bottom:0; line-height:1.4; }
+  /* 諸元の 4 項目は 2 列 (2x2)。開いたときも v1.9.14-q より低くする (狭い窓でスワイプの札を置く場所を残す) */
+  #panel-pond dl { grid-area:dl; padding:2px 4px 0; border-top:1px solid var(--line);
+    grid-template-columns:auto 1fr auto 1fr; column-gap:8px; }
+  #panel-pond dl dd:nth-of-type(odd) { padding-right:12px; }
+  #panel-pond .plinks { grid-area:links; }
+  #panel-pond .pnav .pos { grid-area:pos; text-align:center; padding:2px 0; }
+  #infoCol.collapsed #panel-pond .pnav .pos { display:none; }
+  #panel-pond .pnav button { width:44px; min-width:44px; height:44px; min-height:44px; padding:0; font-size:16px; }
+  #panel-pond .pnav button .t { display:none; }
+  #infoCol.has-pond #sheetBtn { position:absolute; top:4px; right:8px; z-index:1; margin:0;
+    width:44px; min-height:44px; height:44px; padding:0; border-radius:8px; font-size:16px; }
+  #sheetBtn .t { display:none; }
+  #sheetBtn .ar { font-size:20px; }
+  #panel-wl { padding:2px 12px 6px; }
+  #statusbar { gap:0 10px; padding:3px 8px; }
+  #statusbar .hint { padding:0 12px; }
+  #statusbar #s-ds, #creditsBtn .p { display:none; }
+  #statusbar #creditsBtn { min-width:44px; justify-content:center; }
+}
+
 /* ---- v1.9.11-q: 横持ち (高さ 500px 以下・幅 600px より広い) ----------------------------
  * 地図の高さが 250px ほどしかないので、池の諸元と水位は左の縦長のパネルにまとめ、中をスクロールする。
  * 諸元の細かい所は最初はたたむ。明るさとスケールはパネルの右へずらす。 */
@@ -870,7 +910,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 <body>
 
 <div id="topbar">
-  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.14-q">GitHub Pages 試験運用版 v1.9-q</span></span>
+  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.15-q">GitHub Pages 試験運用版 v1.9-q</span></span>
   <!-- v1.9.4-q: 機能ごとに枠でまとめた。見出しは案内カード (#intro) の
        「探す / 見比べる / 見やすくする」と同じ。中の要素の ID と動作は変えていない。 -->
   <!-- v1.9.10-q: 4 つの枠を #tbMenu にまとめた。入りきらないときは「メニュー」から開くパネルになる -->
@@ -942,7 +982,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
     <div id="mapL" class="map"></div>
     <div class="overlay" id="ovL"></div>
     <div id="infoCol">
-    <button type="button" id="sheetBtn" aria-expanded="true">諸元をたたむ ▾</button>
+    <button type="button" id="sheetBtn" aria-expanded="true" aria-label="諸元をたたむ"><span class="t">諸元をたたむ </span><span class="ar">▾</span></button>
     <div id="panel-pond">
       <div class="pname" id="p-name">-</div>
       <div class="paddr" id="p-addr">-</div>
@@ -954,9 +994,9 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
       </dl>
       <div class="plinks" id="p-links"></div>
       <div class="pnav" id="p-nav">
-        <button type="button" id="pPrev" title="前の池へ (PageUp)">◀ 前へ</button>
+        <button type="button" id="pPrev" title="前の池へ (PageUp)" aria-label="前の池へ">◀<span class="t"> 前へ</span></button>
         <span class="pos" id="pPos" title="絞り込みに合う池を、総貯水量の大きい順に送ります">-</span>
-        <button type="button" id="pNext" title="次の池へ (PageDown)">次へ ▶</button>
+        <button type="button" id="pNext" title="次の池へ (PageDown)" aria-label="次の池へ"><span class="t">次へ </span>▶</button>
       </div>
     </div>
     <div id="panel-wl" class="empty">
@@ -1049,11 +1089,11 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
         title="このサイトでできること (案内を開く)">使い方のヒント ？</span>
   <a id="aboutLink" href="about.html" target="_blank" rel="noopener">このサイトについて</a>
   <span id="s-pond" hidden>未選択</span>
-  <span>等高線: <span id="h-dataset">-</span></span>
+  <span id="s-ds">等高線: <span id="h-dataset">-</span></span>
   <span id="cursorPos"></span>
   <!-- v1.9.14-q: 出典は短くした全文。幅 600px 以下では提供者名の 1 行に畳み、押すと全文 (#creditsBtn) -->
   <span class="src"><button type="button" id="creditsBtn" aria-expanded="false" aria-controls="s-credits"
-        title="出典の全文を開く">出典: <span id="s-prov">国土地理院・林野庁・農林水産省</span> <span class="arr">▸</span></button><span class="lbl">出典: </span><span id="s-credits">地理院タイル / 林野庁 能登地域2024 標高 (PDL1.0) を加工 / 農林水産省「農業用ため池一覧」を加工</span></span>
+        title="出典の全文を開く">出典<span class="p">: <span id="s-prov">国土地理院・林野庁・農林水産省</span></span> <span class="arr">▸</span></button><span class="lbl">出典: </span><span id="s-credits">地理院タイル / 林野庁 能登地域2024 標高 (PDL1.0) を加工 / 農林水産省「農業用ため池一覧」を加工</span></span>
 </div>
 
 <div id="introBack" role="dialog" aria-modal="true" aria-labelledby="introTitle">
@@ -1208,7 +1248,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 "use strict";
 const T0 = performance.now();
 // 内部の開発版と、画面に出す公開版。公開表記は据え置く運用 (v1.9.2-q 指示 2 節)。
-const APP_BUILD = "v1.9.14-q";
+const APP_BUILD = "v1.9.15-q";
 const APP_PUBLIC_VERSION = "v1.9-q";
 console.log("[v1.6] build " + APP_BUILD + " (公開表記 " + APP_PUBLIC_VERSION + ")");
 
@@ -2967,7 +3007,10 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTopbar)
 function setSheetOpen(open) {
   $("infoCol").classList.toggle("collapsed", !open);
   $("sheetBtn").setAttribute("aria-expanded", String(open));
-  $("sheetBtn").textContent = open ? "諸元をたたむ ▾" : "諸元を見る ▴";
+  // v1.9.15-q: スマホでは ▴ ▾ だけを見せる (文字は .t)。読み上げは aria-label で
+  $("sheetBtn").querySelector(".t").textContent = open ? "諸元をたたむ " : "諸元を見る ";
+  $("sheetBtn").querySelector(".ar").textContent = open ? "▾" : "▴";
+  $("sheetBtn").setAttribute("aria-label", open ? "諸元をたたむ" : "諸元を見る");
   updateSheetHeight();
 }
 function updateSheetHeight() {
@@ -4438,8 +4481,23 @@ function layoutTags() {
   const box = $("swTags"), st = stageSize();
   const W = st.W, H = st.H, lr = swipe.dir === "lr";
   box.style.maxWidth = Math.max(60, W - 2 * TAG_EDGE) + "px";   // 狭い画面では折り返す
-  const bw = box.offsetWidth, bh = box.offsetHeight;
+  box.classList.remove("tight", "row");
   const obs = tagObstacles(st);
+  let best = placeTags(box, obs, W, H, lr, true);
+  if (!best) {                          // v1.9.15-q: 入らなければ地図名を短くしてもう一度
+    box.classList.add("tight");
+    best = placeTags(box, obs, W, H, lr, !lr);   // 上下比較はまだ次の手がある
+  }
+  if (!best) {                          // 上下比較で縦に積んで入らなければ、横に並べて置く
+    box.classList.add("row");
+    best = placeTags(box, obs, W, H, true, false);
+  }
+  box.style.left = best[0].toFixed(0) + "px";
+  box.style.top = best[1].toFixed(0) + "px";
+}
+/** 札の箱を障害物に重ならない所へ。見つからず strict なら null、そうでなければ好みの位置。 */
+function placeTags(box, obs, W, H, lr, strict) {
+  const bw = box.offsetWidth, bh = box.offsetHeight;
   const free = (x, y) => !obs.some((o) => x < o.r && x + bw > o.l && y < o.b && y + bh > o.t);
   const clampX = (x) => Math.max(TAG_EDGE, Math.min(W - TAG_EDGE - bw, x));
   const clampY = (y) => Math.max(TAG_EDGE, Math.min(H - TAG_EDGE - bh, y));
@@ -4452,17 +4510,16 @@ function layoutTags() {
     for (let y = clampY(H - TAG_EDGE - bh); y >= TAG_EDGE && !best; y -= 4) {
       for (const x of xs) if (free(x, y)) { best = [x, y]; break; }
     }
-    if (!best) best = [prefX, clampY(H - TAG_EDGE - bh)];
+    if (!best && !strict) best = [prefX, clampY(H - TAG_EDGE - bh)];
   } else {
     const prefY = clampY((H - bh) / 2);
     const ys = near(prefY, [prefY].concat(obs.map((o) => clampY(o.b)), obs.map((o) => clampY(o.t - bh))));
     for (let x = TAG_EDGE; x <= W - TAG_EDGE - bw && !best; x += 4) {
       for (const y of ys) if (free(x, y)) { best = [x, y]; break; }
     }
-    if (!best) best = [TAG_EDGE, prefY];
+    if (!best && !strict) best = [TAG_EDGE, prefY];
   }
-  box.style.left = best[0].toFixed(0) + "px";
-  box.style.top = best[1].toFixed(0) + "px";
+  return best;
 }
 
 /** 地図名 (種類の後に出す部分)。緊急撮影は災害の短い名前を前に付ける。 */
@@ -4663,7 +4720,11 @@ if (mapR && (Q.get("view") === "single" || Q.get("view") === "swipe")) {
   if (Q.get("view") === "single" && Q.get("side") === "r") setShowSide("R");     // v1.9.10-q
 }
 /* v1.9.10-q: 幅 600px 以下は 1 画面 (見せるのは左 = 最新の写真)。広くなったら、自動で 1 画面にした場合だけ 2 画面へ戻す。 */
+let wasNarrow = NARROW_MQ.matches;
 function applyNarrow() {
+  // v1.9.15-q: 窓を幅 600px 以下へ狭めたら諸元をたたむ (スマホで開いたときと同じ。地図とスワイプの札の場所を残す)
+  if (NARROW_MQ.matches && !wasNarrow) setSheetOpen(false);
+  wasNarrow = NARROW_MQ.matches;
   if (mapR) {
     if (SINGLE_MQ.matches) {
       if (viewMode === "dual") { setViewMode("single"); autoSingle = true; }
