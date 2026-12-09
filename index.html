@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.11-q (APP_BUILD)。
+<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.12-q (APP_BUILD)。
      公開先は pond-viewer-v1.9-q のまま (URL は変えない運用)。 -->
-<meta name="pondatlas-build" content="v1.9.11-q">
+<meta name="pondatlas-build" content="v1.9.12-q">
 <title>ため池防災Webビューア | v1.9-q</title>
 <!-- v1.9-q: 外部 CDN (unpkg) をやめ、MapLibre GL JS 5.24.0 を vendor/ へ同梱した。
      公開サイトの表示を自分たちの管理下に置くため。LICENSE も同梱している。
@@ -819,7 +819,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 <body>
 
 <div id="topbar">
-  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.11-q">GitHub Pages 試験運用版 v1.9-q</span></span>
+  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.12-q">GitHub Pages 試験運用版 v1.9-q</span></span>
   <!-- v1.9.4-q: 機能ごとに枠でまとめた。見出しは案内カード (#intro) の
        「探す / 見比べる / 見やすくする」と同じ。中の要素の ID と動作は変えていない。 -->
   <!-- v1.9.10-q: 4 つの枠を #tbMenu にまとめた。入りきらないときは「メニュー」から開くパネルになる -->
@@ -1021,10 +1021,11 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
         <span class="how"><span class="ui">共有</span> で、いまの画面を開けるリンクと要約文をコピーできます</span></li>
     </ol>
     <div class="first"><b>まずは:</b> 検索欄に「青木作」と入れて候補を選び、拡大された地図で等高線をクリックしてみてください。</div>
-    <!-- v1.9.7-q: 位置づけ (判読の補助) と、閲覧数の計測の説明。評価報告書の「免責・計測の説明が画面に無い」への対応 -->
+    <!-- v1.9.7-q: 位置づけ (判読の補助) と、閲覧数の計測の説明。v1.9.12-q: GA4 と運営者・問い合わせ先 -->
     <div class="note" id="introNote">
       <p>判読の補助のための地図です。点検・報告の正本は国のため池防災支援システムです。数値は参考値です。</p>
-      <p>閲覧数だけを数えています (Cookie は使わず、位置や池は送りません)。</p>
+      <p>利用状況を知るため、Google アナリティクス（Cookie を使います）と GoatCounter で閲覧の統計を取っています。池や地図の位置、水位の値は送りません。Google アナリティクスを止めるには<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener noreferrer">オプトアウト アドオン</a>を使ってください。詳しくは<a href="https://github.com/yoichifujihara/pond-viewer-v1.9-q#閲覧の統計と問い合わせ" target="_blank" rel="noopener noreferrer">説明（README）</a>をご覧ください。</p>
+      <p id="introContact">運営: 石川県立大学 生物資源環境学部 藤原洋一 ／ 問い合わせ: <a href="mailto:yfuji@ishikawa-pu.ac.jp">yfuji@ishikawa-pu.ac.jp</a></p>
     </div>
     <div class="foot">
       <button type="button" class="primary" id="introStart">はじめる</button>
@@ -1152,7 +1153,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 "use strict";
 const T0 = performance.now();
 // 内部の開発版と、画面に出す公開版。公開表記は据え置く運用 (v1.9.2-q 指示 2 節)。
-const APP_BUILD = "v1.9.11-q";
+const APP_BUILD = "v1.9.12-q";
 const APP_PUBLIC_VERSION = "v1.9-q";
 console.log("[v1.6] build " + APP_BUILD + " (公開表記 " + APP_PUBLIC_VERSION + ")");
 
@@ -1571,6 +1572,17 @@ const POND_LINKS = [
 const ANALYTICS_ENDPOINT = "https://pond-viewer.goatcounter.com/count";
 // 送るのはこのホストで開いたときだけ (127.0.0.1・凍結コピー・手元の確認では送らない)。
 const ANALYTICS_HOSTS = ["yoichifujihara.github.io"];
+// v1.9.12-q: Google アナリティクス 4 (GA4)。空なら読み込まない。送らない条件は上と同じ (analyticsSkipReason)。
+// 同意の帯は出さず、案内カードと README に「使っていること・送らないもの・止め方」を書く (利用者の判断 2026-12-09)。
+// 送るのは 10-2e 節の表のイベントだけ。地図の位置・池・水位の値・共有リンクの中身は送らない。
+const GA4_MEASUREMENT_ID = "G-NYTFSEHT68";
+// page_location に残してよい utm_ の値 (完全一致)。一覧に無い値は捨てる。当面は空 = すべて捨てる。
+const GA4_UTM_ALLOW = { utm_source: [], utm_medium: [], utm_campaign: [] };
+// 池の印が出ないまま (海上を開いた・池の読み込みに失敗した) でも、この時間が過ぎたら読み込む [ms]
+const GA4_LOAD_FALLBACK_MS = 20000;
+// v1.9.12-q: 運営者と問い合わせ先 (案内カード・表示できないときの案内・README)
+const SITE_OPERATOR = "石川県立大学 生物資源環境学部 藤原洋一";
+const SITE_CONTACT = "yfuji@ishikawa-pu.ac.jp";
 
 /* v1.9.10-q: スマホの幅。これ以下は池の諸元と水位を画面の下に置く。 */
 const NARROW_MQ = window.matchMedia("(max-width: 600px)");
@@ -1733,8 +1745,8 @@ if (location.protocol === "file:") {
  * v1.9.6-q までは何も表示されず「サイトが落ちている」と受け取られるおそれがあった (評価報告書 11/30)。
  * 地図を作る前に WebGL の文脈が取れるかを試し、取れなければ理由を出して止める。
  * Map の作成そのものが例外になったときも同じ箱を出す (makeMap の中)。
- * 文は textContent で入れる (例外の文面を HTML にしない)。問い合わせ先は決まったら FATAL_CONTACT に書く。 */
-const FATAL_CONTACT = "";      // 例: "問い合わせ: ○○ (メール)"。空なら出さない
+ * 文は textContent で入れる (例外の文面を HTML にしない)。問い合わせ先は FATAL_CONTACT (v1.9.12-q から)。 */
+const FATAL_CONTACT = "運営: " + SITE_OPERATOR + " / 問い合わせ: " + SITE_CONTACT;   // v1.9.12-q
 function showFatal(detail) {
   const el = $("nodata");
   el.style.display = "block";
@@ -2212,6 +2224,9 @@ function makeMap(container, basemapKey, useHash) {
      *   (v1.9-q が DEM の 404 で踏んだのと同じ形)。数えるだけにする。 */
     if (e && e.sourceId && isBackgroundSource(e.sourceId)) {
       bmMiss++;
+      // v1.9.12-q: 撮影範囲外の 404 は失敗ではない。それ以外の失敗だけ、種類を 1 回だけ送る (外部タイルは除く)
+      const st = e.error && e.error.status;
+      if (st !== 404 && !customById(e.sourceId)) gaEventOnce("error_load", { kind: "basemap" }, "basemap");
       // ★ ユーザー追加タイルの失敗は DEM の判定へ回さない (追加指示 53 節)。
       //   別に数えて、続けて取れないときだけ控えめな案内を出す。
       if (customById(e.sourceId)) {
@@ -2415,6 +2430,8 @@ function applyPondHighlight() {
 function selectPond(pond, opts) {
   if (!pond) return;
   const move = !(opts && opts.move === false);
+  // v1.9.12-q: どう開いたかだけを送る (池の名前・番号・座標は送らない)
+  if (opts && /^(search|map|nav|share)$/.test(opts.method || "")) gaEvent("pond_open", { method: opts.method });
   selectedPond = pond;
   setWaterLevel(null);            // 前の池の水位は必ず捨てる
   applyPondHighlight();
@@ -2531,7 +2548,7 @@ $("results").addEventListener("click", (e) => {
   if (!row) return;
   const p = PONDS[Number(row.dataset.id)];
   if (p) {
-    selectPond(p);
+    selectPond(p, { method: "search" });
     $("results").style.display = "none";
   }
 });
@@ -2711,7 +2728,7 @@ function stepPond(d) {
   const i = list.indexOf(selectedPond);
   const j = i < 0 ? (d > 0 ? 0 : list.length - 1) : i + d;
   if (j < 0 || j >= list.length) return false;
-  selectPond(list[j]);
+  selectPond(list[j], { method: "nav" });
   return true;
 }
 $("pPrev").onclick = () => stepPond(-1);
@@ -2867,8 +2884,8 @@ function updateSheetHeight() {
 $("sheetBtn").onclick = (e) => { e.stopPropagation(); setSheetOpen($("infoCol").classList.contains("collapsed")); };
 setSheetOpen(!SINGLE_MQ.matches);     // v1.9.11-q: 横持ちでも最初はたたむ
 if (window.ResizeObserver) new ResizeObserver(updateSheetHeight).observe($("infoCol"));
-$("wlUp").onclick = () => stepWaterLevel(+1);
-$("wlDown").onclick = () => stepWaterLevel(-1);
+$("wlUp").onclick = () => { stepWaterLevel(+1); gaEvent("water_read", { method: "manual" }); };
+$("wlDown").onclick = () => { stepWaterLevel(-1); gaEvent("water_read", { method: "manual" }); };
 // 地図が止まるたびに「線が出ていない」の注意を見直す (ズームを変えると 0.5 m の線は z16 で消える)
 for (const m of MAPS) m.on("idle", renderWlWarn);
 
@@ -2956,7 +2973,7 @@ function bindClick(pane) {
       { layers: [POND_SELECTED_LAYER, POND_LAYER] });
     if (pf.length) {
       const p = PONDS[pf[0].properties.pond_id];
-      if (p) selectPond(p);
+      if (p) selectPond(p, { method: "map" });
       return;
     }
     // 3) 等高線 -> 水位 (v1.5 と同じ)
@@ -2972,6 +2989,7 @@ function bindClick(pane) {
     const p = hit.feature.properties;
     const tz = contourTileZoom(map.getZoom());
     setWaterLevel(typeof p.elev === "number" ? p.elev : parseFloat(p.elev), { zoom: tz });
+    gaEvent("water_read", { method: "line" });          // v1.9.12-q: 値は送らない
     if (popup) popup.remove();
     popup = new maplibregl.Popup({ closeButton: true, maxWidth: "240px" })
       .setLngLat(e.lngLat)
@@ -3382,8 +3400,10 @@ function setBasemap(pane, key) {
 let leftBaseKey = BASE_L_DEFAULT;
 fillBaseSelect($("baseL"), BASE_L_DEFAULT, "left");
 rebuildBaseRSelect();
-$("baseL").onchange = (e) => { leftBaseKey = e.target.value; setBasemap(paneL, e.target.value); };
-$("baseR").onchange = (e) => { if (paneR) setBasemap(paneR, e.target.value); };
+$("baseL").onchange = (e) => { leftBaseKey = e.target.value; setBasemap(paneL, e.target.value); gaBasemap(e.target.value); };
+$("baseR").onchange = (e) => { if (paneR) setBasemap(paneR, e.target.value); gaBasemap(e.target.value); };
+/** v1.9.12-q: 背景のキーだけを送る。利用者が足した外部タイルは custom (名前・URL は送らない)。 */
+function gaBasemap(v) { gaEvent("basemap_change", { basemap: hasKey(BASEMAPS, v) ? v : "custom" }); }
 /* ★ 再読み込みで select が勝手に前回値へ戻らないようにする。
  *   autocomplete="off" を付けてあるが、ブラウザの復元は script より後に
  *   走ることがあるので、load 後にもう一度こちらの状態へ合わせ直す。
@@ -3741,6 +3761,143 @@ window.__analytics = { url: analyticsUrl, skip: analyticsSkipReason,
                        endpoint: ANALYTICS_ENDPOINT, hosts: ANALYTICS_HOSTS };
 
 /* --------------------------------------------------------------------------
+ * 10-2e. Google アナリティクス 4 (v1.9.12-q)
+ *
+ * 送る条件は GoatCounter と同じ (analyticsSkipReason)。<head> に標準の貼り付けコードは置かない。
+ * gtag.js は、ため池の印が地図に出てから読み込む (遅い回線で地図の表示を遅らせない)。
+ * 読み込めなくても画面の動きは変わらない。拡張計測機能は GA4 の画面でオフにしてある。
+ *
+ * 送るイベント (名前と値はこの表だけ):
+ *   page_view            開いたとき 1 回 (config が送る)。page_location は origin + pathname (+ 一覧にある utm_ だけ)
+ *   pond_open            method: search / map / nav / share         (池の名前・番号・座標は送らない)
+ *   view_change          mode: dual / single / swipe
+ *   basemap_change       basemap: BASEMAPS のキー (外部タイルは custom)  (外部タイルの名前・URL は送らない)
+ *   water_read           method: line / manual                       (水位の値は送らない)
+ *   share_copy           type: link / text                           (リンクの中身は送らない)
+ *   speed_pond_visible   bucket: lt2 / 2to5 / 5to10 / 10to20 / ge20 (開いてから池の印が出るまでの秒)
+ *   error_load           kind: dem / basemap / pond (種類ごとに 1 回) (失敗した URL・文面は送らない)
+ * -------------------------------------------------------------------------- */
+var gaOn = false;            // 送る条件を満たしたか (var: 先に呼ばれても TDZ にしない)
+var gaLoaded = false;        // gtag.js の読み込みを始めたか
+var gaOnce = new Set();      // 1 回だけ送るもの (error_load の種類)
+function gaPageLocation() {
+  const u = new URL(location.origin + location.pathname);
+  for (const k of Object.keys(GA4_UTM_ALLOW)) {
+    const v = Q.get(k);
+    if (v !== null && GA4_UTM_ALLOW[k].includes(v)) u.searchParams.set(k, v);
+  }
+  return u.toString();
+}
+function gaReferrer() {
+  try {
+    if (document.referrer) {
+      const o = new URL(document.referrer).origin;
+      if (o !== location.origin) return o + "/";
+    }
+  } catch (e) { /* 読めない referrer は送らない */ }
+  return "";
+}
+function gaBucket(sec) {
+  return sec < 2 ? "lt2" : sec < 5 ? "2to5" : sec < 10 ? "5to10" : sec < 20 ? "10to20" : "ge20";
+}
+/** イベントを 1 件送る。送らない条件のときは何もしない。値は呼ぶ側で表の値だけにする。 */
+function gaEvent(name, params) {
+  if (!gaOn) return;
+  try { window.gtag("event", name, Object.assign({}, params || {})); } catch (e) { /* 動作は止めない */ }
+}
+function gaEventOnce(name, params, key) {
+  if (gaOnce.has(key)) return;
+  gaOnce.add(key);
+  gaEvent(name, params);
+}
+/* Google タグは読み込んだ直後に page_view を 1 回送り、そのときは config の page_location ではなく
+ * アドレス欄の URL をそのまま送る (send_page_view:false でも同じ。2026-12-09 実測)。共有リンクの
+ * ?pond=緯度,経度&wl=… が Google に渡るので、読み込む間だけアドレス欄から query を外し、最初の送信が
+ * 出たら (出なくても 10 秒で) 戻す。共有リンクの中身はこの時点で画面に反映済み。 */
+const GA4_URL_RESTORE_MS = 10000;
+function gaHideQueryWhileLoading() {
+  const saved = location.search;
+  if (!saved) return;
+  let restored = false, obs = null;
+  const restore = () => {
+    if (restored) return;
+    restored = true;
+    try { if (obs) obs.disconnect(); } catch (e) { /* 無くてよい */ }
+    try {
+      if (!location.search) history.replaceState(history.state, "", location.pathname + saved + location.hash);
+    } catch (e) { /* 戻せなくても画面の動きは変わらない */ }
+  };
+  try { history.replaceState(history.state, "", location.pathname + location.hash); } catch (e) { return; }
+  try {
+    obs = new PerformanceObserver((list) => {
+      if (list.getEntries().some((en) => /google-analytics\.com\/g\/collect|\/g\/collect\?/.test(en.name))) restore();
+    });
+    obs.observe({ type: "resource", buffered: false });
+  } catch (e) { /* PerformanceObserver が無ければ時間で戻す */ }
+  setTimeout(restore, GA4_URL_RESTORE_MS);
+  window.addEventListener("pagehide", restore);
+}
+function gaLoad() {
+  if (!gaOn || gaLoaded) return;
+  gaLoaded = true;
+  try {
+    gaHideQueryWhileLoading();
+    const sc = document.createElement("script");
+    sc.async = true;
+    sc.referrerPolicy = "no-referrer";       // 自分の URL (query に池の位置) を Referer で渡さない
+    sc.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(GA4_MEASUREMENT_ID);
+    sc.onerror = () => console.info("[v1.6] GA4 を読み込めません (画面の動きは変わりません)");
+    document.head.appendChild(sc);
+    console.info("[v1.6] GA4 読み込み開始");
+  } catch (e) { /* 動作は止めない */ }
+}
+(function initGA() {
+  const why = GA4_MEASUREMENT_ID ? analyticsSkipReason() : "設定なし";
+  if (why) { console.info("[v1.6] GA4 送らない (" + why + ")"); return; }
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
+  window.gtag("js", new Date());
+  const loc = gaPageLocation(), ref = gaReferrer();
+  // config に渡すだけでは自動の page_view が location.href (共有リンクの pond=・wl=) を送った (2026-12-09 実測)。
+  // set で全部の送信の既定にしておく。
+  window.gtag("set", { page_location: loc, page_referrer: ref, page_title: document.title });
+  // page_view は config が 1 回だけ自動で送る (send_page_view:false にしても Google タグの側で送られ、
+  // 自分でも送ると 2 回になった。2026-12-09 実測)。page_location などは config で上書きする。
+  window.gtag("config", GA4_MEASUREMENT_ID, {
+    page_location: loc, page_referrer: ref, page_title: document.title,
+    allow_google_signals: false, allow_ad_personalization_signals: false,
+  });
+  gaOn = true;
+  console.info("[v1.6] GA4 送る (読み込みは池の印が出てから)");
+})();
+/** ため池の印が初めて地図に出たら、表示の速さを送り、gtag.js を読み込む。loadPonds() から呼ぶ。 */
+function watchPondsVisible() {
+  const layers = [CLUSTER_LAYER, POND_LAYER, POND_SELECTED_LAYER];
+  let done = false;
+  const fire = (visible) => {
+    if (done) return;
+    done = true;
+    mapL.off("render", check);
+    if (visible) {
+      window.__pondVisibleAt = performance.now();
+      gaEvent("speed_pond_visible", { bucket: gaBucket(performance.now() / 1000) });
+    }
+    gaLoad();
+  };
+  const check = () => {
+    let n = 0;
+    try { n = mapL.queryRenderedFeatures({ layers }).length; } catch (e) { /* 層がまだ無い */ }
+    if (n) fire(true);
+  };
+  mapL.on("render", check);
+  check();
+  setTimeout(() => fire(false), GA4_LOAD_FALLBACK_MS);
+}
+window.__ga = { pageLocation: gaPageLocation, referrer: gaReferrer, bucket: gaBucket,
+                on: () => gaOn, loaded: () => gaLoaded };
+
+/* --------------------------------------------------------------------------
  * 10-2c. 共有リンクと要約文 (v1.9.5-q。見本)
  *
  * いまの画面の状態を URL の query に載せる。既定値と同じものは載せない。
@@ -3866,8 +4023,8 @@ $("shareBtn").onclick = (e) => {
   setShareOpen(!$("sharePanel").classList.contains("open"));
 };
 $("sharePanel").addEventListener("click", (e) => e.stopPropagation());
-$("shareCopyUrl").onclick = () => copyShare($("shareUrl"), "リンク");
-$("shareCopyText").onclick = () => copyShare($("shareText"), "要約文");
+$("shareCopyUrl").onclick = () => { copyShare($("shareUrl"), "リンク"); gaEvent("share_copy", { type: "link" }); };
+$("shareCopyText").onclick = () => { copyShare($("shareText"), "要約文"); gaEvent("share_copy", { type: "text" }); };
 $("shareClose").onclick = () => setShareOpen(false);
 document.addEventListener("click", (e) => {
   if (!e.target.closest("#sharePanel") && !e.target.closest("#shareBtn")) setShareOpen(false);
@@ -3903,7 +4060,7 @@ function applySharePond() {
     const key = Number(m[1]).toFixed(6) + "," + Number(m[2]).toFixed(6);
     const p = PONDS.find((x) => pondCoordKey(x) === key);
     // 位置の hash が付いていれば地図はもうその場所にある。無ければ池へ寄せる
-    if (p) selectPond(p, { move: !HAD_HASH });
+    if (p) selectPond(p, { move: !HAD_HASH, method: "share" });
     else console.warn("[v1.6] share: pond に合う池がありません:", key);
   }
   const w = Q.get("wl");
@@ -4357,12 +4514,16 @@ $("panesBtn").onclick = () => {
   }
   autoSingle = false;                     // v1.9.10-q: 自分で選んだ画面数は幅が変わっても戻さない
   setViewMode(viewMode === "dual" ? "single" : "dual");
+  gaViewMode();
 };
+/** v1.9.12-q: 利用者が画面の形を変えたときだけ送る (幅に合わせた自動の切り替えは送らない)。 */
+function gaViewMode() { gaEvent("view_change", { mode: viewMode === "dual" ? "dual" : (swipeActive() ? "swipe" : "single") }); }
 $("swipeBtn").onclick = () => {
   if (!mapR) return;
   // 2画面で押したら、そのまま 1画面スワイプへ入る
   if (viewMode === "dual") setViewMode("single", true);
   else setViewMode("single", !swipeOn);
+  gaViewMode();
 };
 if (!mapR) {
   $("swipeBtn").disabled = true;
@@ -4470,6 +4631,8 @@ function whenSourceReady(map) {
   } catch (err) {
     // ため池が読めなくても等高線・水位・測線は使えるようにしておく
     console.error("[v1.6] ため池 JSON を読めません:", POND_JSON_URL, err);
+    gaEventOnce("error_load", { kind: "pond" }, "pond");     // v1.9.12-q
+    gaLoad();                                                // 池の印は出ないので、ここで読み込む
     $("d-ponds").textContent = "読込失敗";
     $("d-ponds").className = "ng";
     showError("ため池 JSON を読めません: " + err.message + "\n" + POND_JSON_URL +
@@ -4486,6 +4649,7 @@ function whenSourceReady(map) {
     console.log("[v1.6] ponds pushed to " + n + " map(s), overview="
                 + (!HAD_HASH) + " (hash=" + HAD_HASH + ")");
     window.__pondsReady = true;                    // 自動確認用の目印
+    watchPondsVisible();                           // v1.9.12-q: 池の印が出たら GA4 を読み込む
   } catch (err) {
     console.error("[v1.6] ため池を地図へ載せられません:", err);
     showError("ため池を地図へ載せられません: " + err);
@@ -4679,6 +4843,7 @@ function noteContourFail(why, m, tid) {
   if (kind === "aborted") { fetched.aborted++; renderFetched(); return; }
   fetched.fail++;
   demFailStreak++;
+  gaEventOnce("error_load", { kind: "dem" }, "dem");       // v1.9.12-q: 種類だけ。1 回だけ
   console.warn("[v1.8-q] 等高線タイルを取得できません (" + demFailStreak + " 連続):", why,
                tid ? tileKey(tid) : "");
   if (m && tid) {
