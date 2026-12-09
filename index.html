@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.13-q (APP_BUILD)。
+<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.14-q (APP_BUILD)。
      公開先は pond-viewer-v1.9-q のまま (URL は変えない運用)。 -->
-<meta name="pondatlas-build" content="v1.9.13-q">
+<meta name="pondatlas-build" content="v1.9.14-q">
 <title>ため池防災Webビューア | v1.9-q</title>
 <!-- v1.9.13-q: 説明文・canonical・共有カード (OGP / X)・構造化データ。題名は報文に合わせて変えない。
      説明文と構造化データには about.html の本文に書いたことだけを書く (評価・レビューは書かない)。
@@ -522,6 +522,15 @@ body { display:flex; flex-direction:column; }
 #statusbar #aboutLink { color:#bfe3ff; }   /* v1.9.13-q: 説明のページ */
 #statusbar .src { margin-left:auto; color:#b9c7d6; font-size:11.5px; white-space:normal;
   min-width:0; text-align:right; }
+/* v1.9.14-q: PC は短くした全文を常に出す。幅 600px 以下は提供者名の 1 行 (#creditsBtn) にし、押すと全文 */
+#creditsBtn { display:none; background:none; border:0; color:#b9c7d6; font:inherit; padding:0; cursor:pointer;
+  text-decoration:underline dotted; }
+@media (max-width: 600px) {
+  #creditsBtn { display:inline-flex; align-items:center; }
+  #statusbar .src .lbl, #statusbar #s-credits { display:none; }
+  #statusbar.cred-open .src { flex-basis:100%; text-align:left; }
+  #statusbar.cred-open #s-credits { display:block; padding-bottom:4px; }
+}
 
 .maplibregl-popup-content { font-family:inherit; font-size:12px; padding:7px 11px; }
 .maplibregl-popup-content b { font-size:15px; }
@@ -821,7 +830,8 @@ body.vm-single.show-r #paneR .cgap.show { display:flex; }
   #statusbar .hint { display:inline-flex; align-items:center; min-height:44px; box-sizing:border-box;
     font-size:14px; padding:0 14px; border-radius:22px; }
   #statusbar #aboutLink { display:inline-flex; align-items:center; min-height:44px; font-size:14px; }
-  #statusbar .src, #statusbar #s-credits, #statusbar #s-src { font-size:11.5px; }
+  #statusbar .src, #statusbar #s-credits { font-size:11.5px; }
+  #statusbar #creditsBtn { min-height:44px; font-size:14px; }   /* v1.9.14-q */
 
   #sharePanel, #filterPanel { font-size:14px; }
   #sharePanel button, #filterPanel button, #filterPanel select, #filterPanel input,
@@ -860,7 +870,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 <body>
 
 <div id="topbar">
-  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.13-q">GitHub Pages 試験運用版 v1.9-q</span></span>
+  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.14-q">GitHub Pages 試験運用版 v1.9-q</span></span>
   <!-- v1.9.4-q: 機能ごとに枠でまとめた。見出しは案内カード (#intro) の
        「探す / 見比べる / 見やすくする」と同じ。中の要素の ID と動作は変えていない。 -->
   <!-- v1.9.10-q: 4 つの枠を #tbMenu にまとめた。入りきらないときは「メニュー」から開くパネルになる -->
@@ -987,6 +997,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
         <dt>ズーム</dt><dd id="d-zoom">-</dd>
         <dt>等高線</dt><dd id="d-zstate">-</dd>
         <dt>ため池</dt><dd id="d-ponds">読込中...</dd>
+        <dt>&nbsp;&nbsp;元データ</dt><dd id="s-src">-</dd>
         <dt>DEM 接続</dt><dd id="d-range">確認中...</dd>
         <dt>Worker</dt><dd id="d-worker">-</dd>
         <dt>等高線タイル</dt><dd id="d-req">-</dd>
@@ -1035,12 +1046,14 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 
 <div id="statusbar">
   <span class="hint" role="button" tabindex="0"
-        title="このサイトでできること (案内を開く)">ため池を選ぶ → 等高線をクリックで水位 ？</span>
+        title="このサイトでできること (案内を開く)">使い方のヒント ？</span>
   <a id="aboutLink" href="about.html" target="_blank" rel="noopener">このサイトについて</a>
   <span id="s-pond" hidden>未選択</span>
   <span>等高線: <span id="h-dataset">-</span></span>
   <span id="cursorPos"></span>
-  <span class="src">出典: <span id="s-credits">国土地理院タイル / 林野庁 能登地域2024 DEM (PDL1.0) / 農林水産省「農業用ため池一覧」を加工して作成 / 等高線生成: maplibre-contour (numpng 対応版, BSD-3-Clause)</span>（ため池データ: <span id="s-src">-</span>）</span>
+  <!-- v1.9.14-q: 出典は短くした全文。幅 600px 以下では提供者名の 1 行に畳み、押すと全文 (#creditsBtn) -->
+  <span class="src"><button type="button" id="creditsBtn" aria-expanded="false" aria-controls="s-credits"
+        title="出典の全文を開く">出典: <span id="s-prov">国土地理院・林野庁・農林水産省</span> <span class="arr">▸</span></button><span class="lbl">出典: </span><span id="s-credits">地理院タイル / 林野庁 能登地域2024 標高 (PDL1.0) を加工 / 農林水産省「農業用ため池一覧」を加工</span></span>
 </div>
 
 <div id="introBack" role="dialog" aria-modal="true" aria-labelledby="introTitle">
@@ -1067,12 +1080,12 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
     <div class="note" id="introNote">
       <p>判読の補助のための地図です。点検・報告の正本は国のため池防災支援システムです。数値は参考値です。</p>
       <p>利用状況を知るため、Google アナリティクス（Cookie を使います）と GoatCounter で閲覧の統計を取っています。池や地図の位置、水位の値は送りません。Google アナリティクスを止めるには<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener noreferrer">オプトアウト アドオン</a>を使ってください。詳しくは<a href="about.html#stats" target="_blank" rel="noopener">このサイトについて</a>をご覧ください。</p>
-      <p id="introContact">運営: 石川県立大学 生物資源環境学部 藤原洋一 ／ 問い合わせ: <a href="mailto:yfuji@ishikawa-pu.ac.jp">yfuji@ishikawa-pu.ac.jp</a></p>
+      <p id="introContact">運営: 石川県立大学 生物資源環境学部 藤原洋一 ／ 問い合わせ: yfuji[at]ishikawa-pu.ac.jp（[at] を @ に置き換えてください）</p>
     </div>
     <div class="foot">
       <button type="button" class="primary" id="introStart">はじめる</button>
       <label><input type="checkbox" id="introHide" autocomplete="off"> 次回から表示しない</label>
-      <span class="again">この案内は、画面下の青いヒント「…水位 ？」を押すといつでも開けます。</span>
+      <span class="again">この案内は、画面下の「使い方のヒント ？」を押すといつでも開けます。</span>
     </div>
   </div>
 </div>
@@ -1195,7 +1208,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 "use strict";
 const T0 = performance.now();
 // 内部の開発版と、画面に出す公開版。公開表記は据え置く運用 (v1.9.2-q 指示 2 節)。
-const APP_BUILD = "v1.9.13-q";
+const APP_BUILD = "v1.9.14-q";
 const APP_PUBLIC_VERSION = "v1.9-q";
 console.log("[v1.6] build " + APP_BUILD + " (公開表記 " + APP_PUBLIC_VERSION + ")");
 
@@ -1624,7 +1637,7 @@ const GA4_UTM_ALLOW = { utm_source: [], utm_medium: [], utm_campaign: [] };
 const GA4_LOAD_FALLBACK_MS = 20000;
 // v1.9.12-q: 運営者と問い合わせ先 (案内カード・表示できないときの案内・README)
 const SITE_OPERATOR = "石川県立大学 生物資源環境学部 藤原洋一";
-const SITE_CONTACT = "yfuji@ishikawa-pu.ac.jp";
+const SITE_CONTACT = "yfuji[at]ishikawa-pu.ac.jp";   // v1.9.14-q: @ を [at] に (収集プログラム対策)
 
 /* v1.9.10-q: スマホの幅。これ以下は池の諸元と水位を画面の下に置く。 */
 const NARROW_MQ = window.matchMedia("(max-width: 600px)");
@@ -2035,10 +2048,11 @@ function contourFilter(isIndexLayer) {
  * v1.9.7-q: 背景ごとの出典 (BASEMAPS の attrib) は背景の source に分けた。表示中の背景の分だけが足される。
  * 地理院タイルは「国土地理院」等の表記と地理院タイル一覧ページへのリンクが要る (一覧の「ご利用について」)。
  * ため池一覧は提供者と加工した旨を書く (時点は県の新しいデータに替えるときに入れる)。 */
+// v1.9.14-q: 短くした (利用者の判断 2026-12-09)。maplibre-contour (BSD-3-Clause) は画面への表示の義務が無いので、
+// 説明のページ (about.html)・README・vendor の LICENSE に書く。DEM は PDL1.0 の出所と加工した旨は残す。
 const ATTRIB =
-  '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院タイル</a>' +
-  ' / 林野庁 能登地域2024 DEM (PDL1.0) / 農林水産省「農業用ため池一覧」を加工して作成' +
-  ' / 等高線生成: maplibre-contour (numpng 対応版, BSD-3-Clause)';
+  '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>' +
+  ' / 林野庁 能登地域2024 標高 (PDL1.0) を加工 / 農林水産省「農業用ため池一覧」を加工';
 
 /** 選択水位 v の等高線だけを通す filter (v1.5 と同じ。feature-state は使わない)。 */
 function selectedContourFilter(v) {
@@ -2328,8 +2342,45 @@ function syncCredits() {
       if (v && parts.indexOf(v) < 0) parts.push(v);
     }
   }
-  if (parts.length) $("s-credits").textContent = parts.join(" | ");   // 空のあいだは初期の文のまま
+  if (parts.length) {   // 空のあいだは初期の文のまま
+    $("s-credits").textContent = parts.join(" | ");
+    $("s-prov").textContent = creditProviders(parts);
+  }
 }
+/* v1.9.14-q: 畳んだ 1 行に出す提供者名。組み込みの出典 (共通・背景) は名前が決まっている。
+ * それ以外 (利用者が足した外部タイルの出典) は 3 者の名前を含まなければ「ほか」を付ける。 */
+const CREDIT_NAMES = ["国土地理院", "林野庁", "農林水産省"];
+let builtinCredits = null;
+function creditProviders(parts) {
+  if (!builtinCredits) {
+    builtinCredits = new Map();
+    const tmp = document.createElement("div");
+    tmp.innerHTML = ATTRIB;
+    builtinCredits.set(tmp.textContent.trim(), ["国土地理院", "林野庁", "農林水産省"]);
+    for (const b of Object.values(BASEMAPS)) {
+      for (const a of [b.attrib, ...(b.parts || []).map(p => p.attrib)]) {
+        if (a) builtinCredits.set(a.trim(), [a.indexOf("林野庁") >= 0 ? "林野庁" : "国土地理院"]);
+      }
+    }
+  }
+  const got = new Set();
+  let other = false;
+  for (const t of parts) {
+    const known = builtinCredits.get(t);
+    if (known) { known.forEach(n => got.add(n)); continue; }
+    const hit = CREDIT_NAMES.filter(n => t.indexOf(n) >= 0);
+    if (hit.length) hit.forEach(n => got.add(n)); else other = true;
+  }
+  const names = CREDIT_NAMES.filter(n => got.has(n));
+  return names.join("・") + (other ? (names.length ? " ほか" : "ほか") : "");
+}
+function setCreditsOpen(open) {
+  $("statusbar").classList.toggle("cred-open", open);
+  $("creditsBtn").setAttribute("aria-expanded", open ? "true" : "false");
+  $("creditsBtn").title = open ? "出典を畳む" : "出典の全文を開く";
+  $("creditsBtn").querySelector(".arr").textContent = open ? "▾" : "▸";
+}
+$("creditsBtn").onclick = () => setCreditsOpen(!$("statusbar").classList.contains("cred-open"));
 for (const m of MAPS) {
   const el = m.getContainer().querySelector(".maplibregl-ctrl-attrib-inner");
   if (el && window.MutationObserver) {
