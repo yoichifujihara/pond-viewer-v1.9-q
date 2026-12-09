@@ -3,10 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.12-q (APP_BUILD)。
+<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.13-q (APP_BUILD)。
      公開先は pond-viewer-v1.9-q のまま (URL は変えない運用)。 -->
-<meta name="pondatlas-build" content="v1.9.12-q">
+<meta name="pondatlas-build" content="v1.9.13-q">
 <title>ため池防災Webビューア | v1.9-q</title>
+<!-- v1.9.13-q: 説明文・canonical・共有カード (OGP / X)・構造化データ。題名は報文に合わせて変えない。
+     説明文と構造化データには about.html の本文に書いたことだけを書く (評価・レビューは書かない)。
+     恒久 URL へ移すときは canonical・og:url・og:image・JSON-LD の url を書き換える。 -->
+<meta name="description" content="令和6年能登半島地震の被災地域、石川県能登の農業用ため池1,507池について、平時の最新の写真と災害時の緊急撮影を見比べ、林野庁の0.5m標高データから描いた等高線で水位の目安を読み取れるWeb地図です。">
+<link rel="canonical" href="https://yoichifujihara.github.io/pond-viewer-v1.9-q/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ため池防災Webビューア">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="ため池防災Webビューア">
+<meta property="og:description" content="令和6年能登半島地震の被災地域、石川県能登の農業用ため池1,507池について、平時の最新の写真と災害時の緊急撮影を見比べ、林野庁の0.5m標高データから描いた等高線で水位の目安を読み取れるWeb地図です。">
+<meta property="og:url" content="https://yoichifujihara.github.io/pond-viewer-v1.9-q/">
+<meta property="og:image" content="https://yoichifujihara.github.io/pond-viewer-v1.9-q/ogp.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="左に最新の写真、右に緊急撮影の写真を並べ、ため池の周りに等高線を重ねた画面">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "ため池防災Webビューア",
+  "url": "https://yoichifujihara.github.io/pond-viewer-v1.9-q/",
+  "description": "令和6年能登半島地震の被災地域、石川県能登の農業用ため池1,507池について、平時の最新の写真と災害時の緊急撮影を見比べ、林野庁の0.5m標高データから描いた等高線で水位の目安を読み取れるWeb地図です。",
+  "applicationCategory": "ReferenceApplication",
+  "operatingSystem": "Web ブラウザ (WebGL)",
+  "inLanguage": "ja",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+  "author": { "@type": "Person", "name": "藤原洋一",
+              "affiliation": { "@type": "CollegeOrUniversity", "name": "石川県立大学 生物資源環境学部" } },
+  "spatialCoverage": { "@type": "Place", "name": "石川県 能登地域 (10 市町)",
+                       "geo": { "@type": "GeoShape", "box": "36.70 136.68 37.53 137.36" } },
+  "license": "https://opensource.org/license/mit-0",
+  "sameAs": "https://yoichifujihara.github.io/pond-viewer-v1.9-q/about.html"
+}
+</script>
 <!-- v1.9-q: 外部 CDN (unpkg) をやめ、MapLibre GL JS 5.24.0 を vendor/ へ同梱した。
      公開サイトの表示を自分たちの管理下に置くため。LICENSE も同梱している。
      v1.9.7-q: MapLibre GL JS を 5.24.1 へ (GHSA-jrc7-96c5-q579 / CVE-2026-85061 の直しが入った版)。
@@ -396,6 +433,8 @@ body { display:flex; flex-direction:column; }
 /* v1.9.7-q: 判読の補助である旨と、閲覧数の計測の説明 */
 #intro .note { margin:10px 16px 0; color:#9fb0c0; font-size:12px; line-height:1.55; }
 #intro .note p { margin:0; }
+/* v1.9.13-q: 案内カードの文中のリンク。既定の青 (#00e) は暗い背景で読めなかった (v1.9.12-q から) */
+#intro .note a, #intro .note a:visited { color:#7cc4ff; }
 #intro .foot { display:flex; align-items:center; gap:12px; padding:12px 16px; flex-wrap:wrap; }
 #intro .foot .primary { font:inherit; font-size:14px; font-weight:700; padding:6px 20px;
   border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:#0b1620; cursor:pointer; }
@@ -480,6 +519,7 @@ body { display:flex; flex-direction:column; }
 #statusbar .hint { background:#0077b6; color:#fff; padding:3px 10px; border-radius:12px;
                    font-weight:bold; font-size:13px; }
 #statusbar #cursorPos { color:#9fb0c0; font-variant-numeric:tabular-nums; }
+#statusbar #aboutLink { color:#bfe3ff; }   /* v1.9.13-q: 説明のページ */
 #statusbar .src { margin-left:auto; color:#b9c7d6; font-size:11.5px; white-space:normal;
   min-width:0; text-align:right; }
 
@@ -780,6 +820,7 @@ body.vm-single.show-r #paneR .cgap.show { display:flex; }
   #statusbar { font-size:14px; }
   #statusbar .hint { display:inline-flex; align-items:center; min-height:44px; box-sizing:border-box;
     font-size:14px; padding:0 14px; border-radius:22px; }
+  #statusbar #aboutLink { display:inline-flex; align-items:center; min-height:44px; font-size:14px; }
   #statusbar .src, #statusbar #s-credits, #statusbar #s-src { font-size:11.5px; }
 
   #sharePanel, #filterPanel { font-size:14px; }
@@ -819,7 +860,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 <body>
 
 <div id="topbar">
-  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.12-q">GitHub Pages 試験運用版 v1.9-q</span></span>
+  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.13-q">GitHub Pages 試験運用版 v1.9-q</span></span>
   <!-- v1.9.4-q: 機能ごとに枠でまとめた。見出しは案内カード (#intro) の
        「探す / 見比べる / 見やすくする」と同じ。中の要素の ID と動作は変えていない。 -->
   <!-- v1.9.10-q: 4 つの枠を #tbMenu にまとめた。入りきらないときは「メニュー」から開くパネルになる -->
@@ -995,6 +1036,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 <div id="statusbar">
   <span class="hint" role="button" tabindex="0"
         title="このサイトでできること (案内を開く)">ため池を選ぶ → 等高線をクリックで水位 ？</span>
+  <a id="aboutLink" href="about.html" target="_blank" rel="noopener">このサイトについて</a>
   <span id="s-pond" hidden>未選択</span>
   <span>等高線: <span id="h-dataset">-</span></span>
   <span id="cursorPos"></span>
@@ -1024,7 +1066,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
     <!-- v1.9.7-q: 位置づけ (判読の補助) と、閲覧数の計測の説明。v1.9.12-q: GA4 と運営者・問い合わせ先 -->
     <div class="note" id="introNote">
       <p>判読の補助のための地図です。点検・報告の正本は国のため池防災支援システムです。数値は参考値です。</p>
-      <p>利用状況を知るため、Google アナリティクス（Cookie を使います）と GoatCounter で閲覧の統計を取っています。池や地図の位置、水位の値は送りません。Google アナリティクスを止めるには<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener noreferrer">オプトアウト アドオン</a>を使ってください。詳しくは<a href="https://github.com/yoichifujihara/pond-viewer-v1.9-q#閲覧の統計と問い合わせ" target="_blank" rel="noopener noreferrer">説明（README）</a>をご覧ください。</p>
+      <p>利用状況を知るため、Google アナリティクス（Cookie を使います）と GoatCounter で閲覧の統計を取っています。池や地図の位置、水位の値は送りません。Google アナリティクスを止めるには<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener noreferrer">オプトアウト アドオン</a>を使ってください。詳しくは<a href="about.html#stats" target="_blank" rel="noopener">このサイトについて</a>をご覧ください。</p>
       <p id="introContact">運営: 石川県立大学 生物資源環境学部 藤原洋一 ／ 問い合わせ: <a href="mailto:yfuji@ishikawa-pu.ac.jp">yfuji@ishikawa-pu.ac.jp</a></p>
     </div>
     <div class="foot">
@@ -1153,7 +1195,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 "use strict";
 const T0 = performance.now();
 // 内部の開発版と、画面に出す公開版。公開表記は据え置く運用 (v1.9.2-q 指示 2 節)。
-const APP_BUILD = "v1.9.12-q";
+const APP_BUILD = "v1.9.13-q";
 const APP_PUBLIC_VERSION = "v1.9-q";
 console.log("[v1.6] build " + APP_BUILD + " (公開表記 " + APP_PUBLIC_VERSION + ")");
 

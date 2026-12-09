@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- v1.9.13-q: 説明のページ。JavaScript を使わない (読まない・実行しない) 静的な HTML。閲覧数も数えない。
+     本文を変えたら index.html の説明文・構造化データと食い違わないか見る。 -->
+<meta name="pondatlas-build" content="v1.9.13-q">
+<title>このサイトについて | ため池防災Webビューア</title>
+<meta name="description" content="ため池防災Webビューアの目的・対象・使っているデータ・限界・閲覧の統計・運営と問い合わせ・ライセンスの説明です。石川県能登地域の農業用ため池1,507池を対象にしたWeb地図です。">
+<link rel="canonical" href="https://yoichifujihara.github.io/pond-viewer-v1.9-q/about.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ため池防災Webビューア">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="このサイトについて | ため池防災Webビューア">
+<meta property="og:description" content="石川県能登地域の農業用ため池1,507池について、平時の最新の写真と災害時の緊急撮影を見比べ、等高線から水位の目安を読み取るWeb地図の説明です。">
+<meta property="og:url" content="https://yoichifujihara.github.io/pond-viewer-v1.9-q/about.html">
+<meta property="og:image" content="https://yoichifujihara.github.io/pond-viewer-v1.9-q/ogp.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="左に最新の写真、右に緊急撮影の写真を並べ、ため池の周りに等高線を重ねた画面">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { color-scheme: light; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+         line-height:1.75; color:#1b2733; background:#f6f8fa; font-size:16px; }
+  header { background:#12263a; color:#fff; padding:14px 20px; }
+  header .app { font-weight:700; font-size:15px; letter-spacing:.02em; }
+  header a { color:#bfe3ff; }
+  main { max-width:820px; margin:0 auto; padding:8px 20px 48px; background:#fff; }
+  h1 { font-size:26px; line-height:1.4; margin:24px 0 4px; }
+  h2 { font-size:19px; margin:34px 0 8px; padding-bottom:4px; border-bottom:2px solid #d5e2ee; }
+  p, li { margin:6px 0; }
+  .updated { color:#55667a; font-size:14px; margin:0 0 12px; }
+  .open { display:inline-block; margin:6px 0 4px; padding:10px 18px; background:#0077b6; color:#fff; border-radius:6px;
+          text-decoration:none; font-weight:700; }
+  .open:hover, .open:focus-visible { background:#005f92; }
+  a { color:#005f92; }
+  table { border-collapse:collapse; width:100%; font-size:15px; margin:8px 0; }
+  th, td { border:1px solid #cfdbe6; padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:#eef4f9; }
+  .tblwrap { overflow-x:auto; }
+  .note { background:#fff8e6; border-left:4px solid #e0a400; padding:8px 12px; }
+  .cite { background:#f1f5f9; border-left:4px solid #8aa4bd; padding:8px 12px; }
+  footer { max-width:820px; margin:0 auto; padding:14px 20px 28px; color:#55667a; font-size:14px; }
+  @media (max-width: 600px) {
+    main { padding:4px 14px 40px; }
+    h1 { font-size:22px; }
+    .open { display:block; text-align:center; min-height:44px; box-sizing:border-box; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="app"><a href="./">ため池防災Webビューア</a></div>
+</header>
+<main>
+<h1>このサイトについて</h1>
+<p class="updated">更新日: 2026 年 12 月 9 日</p>
+<p><a class="open" href="./">地図を開く</a></p>
+
+<h2 id="purpose">このサイトの目的</h2>
+<p>令和6年能登半島地震の被災地域である石川県能登地域の農業用ため池 1,507 池について、平時の最新の写真と、災害時の緊急撮影の写真や地形図を見比べ、等高線から水位の目安を読み取るための Web 地図です。</p>
+<p>平時はため池の地形や構造の把握に、災害時は被害の状況を離れた場所から把握することに使うことを想定しています。</p>
+
+<h2 id="target">対象</h2>
+<p>石川県の能登地域 10 市町（七尾市・輪島市・珠洲市・羽咋市・かほく市・志賀町・宝達志水町・中能登町・穴水町・能登町）の農業用ため池 1,507 池。</p>
+
+<h2 id="features">できること</h2>
+<ul>
+  <li><b>探す</b>: ため池の名前で検索し、市町や総貯水量で絞り込めます。選んだあとは「次へ」で順に見られます。</li>
+  <li><b>見比べる</b>: 左右 2 画面に同じ場所を出します。はじめは左が最新の写真、右が災害時の緊急撮影です。1 画面に重ねて境目を動かす「スワイプ」でも比べられます。</li>
+  <li><b>水位を読む</b>: 林野庁の 0.5 m 標高データから、ブラウザの中で等高線を描きます。等高線を押すと、その高さを「水位(目安)」として左右の画面に示します。</li>
+  <li><b>見やすくする</b>: 等高線の色、画面中央の測線、画面ごとの明るさを変えられます。</li>
+  <li><b>共有する</b>: いまの画面を開けるリンクと要約文をコピーできます。</li>
+  <li>スマートフォンでは 1 画面で表示し、最新の写真と緊急撮影を切り替えて見ます。</li>
+</ul>
+
+<h2 id="data">使っているデータ</h2>
+<div class="tblwrap">
+<table>
+  <thead><tr><th>データ</th><th>提供元</th><th>時点</th></tr></thead>
+  <tbody>
+    <tr><td>標高（等高線の元）: 令和6年能登半島地震・DEM（能登地域2024、0.5 m）</td><td>林野庁（G空間情報センターで配信）</td><td>2024 年 3〜5 月の航空レーザ測量</td></tr>
+    <tr><td>最新の写真: 全国最新写真（シームレス）</td><td>国土地理院</td><td>随時更新</td></tr>
+    <tr><td>緊急撮影: 令和6年能登半島地震</td><td>国土地理院</td><td>2024/1/2・1/5・1/11・1/14・1/17・4/5〜4/26</td></tr>
+    <tr><td>緊急撮影: 令和6年奥能登豪雨</td><td>国土地理院</td><td>2024/9/23〜24</td></tr>
+    <tr><td>林野庁オルソ・CS立体図・赤色立体地図など</td><td>林野庁</td><td>2024 年 3〜5 月撮影・計測</td></tr>
+    <tr><td>ため池の諸元</td><td>農林水産省「農業用ため池一覧」を加工</td><td>石川県の最新のデータを受け取りしだい差し替えます</td></tr>
+  </tbody>
+</table>
+</div>
+<p>出典は、表示している地図に合わせて、地図の画面の下の帯に出しています。標高データの利用条件は政府標準利用規約（PDL1.0）、国土地理院の地図と写真は国土地理院コンテンツ利用規約によります。</p>
+
+<h2 id="limits">限界と注意</h2>
+<div class="note">
+<ul>
+  <li>写真や地形を判読するための補助の地図です。点検や報告の正本は、国のため池防災支援システムです。</li>
+  <li>「水位(目安)」は等高線の高さを読んだ参考の値で、測量の値ではありません。拡大の度合いで線の間隔（0.5 m・1 m・2 m）が変わります。</li>
+  <li>写真の撮影日と範囲は、地図ごとに違います。災害の前か後かは、地図の名前と撮影日で確かめてください。</li>
+  <li>地図や標高は国土地理院・林野庁などの配信を直接読んでいます。配信が止まっているときは表示されません。</li>
+  <li>本サイトの情報を使って生じた損害について、運営者は責任を負いません。</li>
+</ul>
+</div>
+
+<h2 id="stats">閲覧の統計</h2>
+<p>利用状況を知るため、地図のページでは <b>Google アナリティクス 4</b>（Google LLC）と <b>GoatCounter</b> で閲覧の統計を取っています。このページ（このサイトについて）では数えていません。</p>
+<ul>
+  <li><b>Google アナリティクス</b>は Cookie を使います。送るのは次のものだけです。
+    <ul>
+      <li>開いたこと（ページの住所は <code>https://yoichifujihara.github.io/pond-viewer-v1.9-q/</code> に固定。共有リンクの「?」以降と地図の位置「#」以降は送りません）と、来た元のサイト名</li>
+      <li>使った機能の種類: 池の開き方（検索・地図・前へ/次へ・共有リンク）、画面の形（2画面・1画面・スワイプ）、背景の種類（自分で足した地図は「外部」とだけ）、水位の読み方（線・手動）、共有（リンク・要約文）</li>
+      <li>開いてから池の印が出るまでの秒数の区分（2 秒未満〜20 秒以上の 5 段）と、読み込みの失敗の種類（標高・背景・池のデータ）</li>
+    </ul>
+  </li>
+  <li><b>池や地図の位置、池の名前、水位の値、共有リンクの中身、自分で足した地図の名前や住所は送りません。</b></li>
+  <li>閲覧した地域のおおよそ（市区町村程度）と端末の種類は、Google が IP アドレスやブラウザの情報から推定します。広告への利用（Google シグナル・広告のパーソナライズ）はオフにしてあり、データの保持は 2 か月です。</li>
+  <li>Google アナリティクスを止めるには、Google の<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" rel="noopener noreferrer">オプトアウト アドオン</a>を使ってください。ブラウザの設定で Cookie を拒否しても止まります。止めても地図はすべて使えます。</li>
+  <li><b>GoatCounter</b> は開いた回数だけを数えます（Cookie なし）。</li>
+  <li>Google アナリティクスのプログラムは、地図とため池の印が出たあとに読み込みます。読み込めなくても地図の動きは変わりません。</li>
+</ul>
+
+<h2 id="contact">運営・問い合わせ</h2>
+<p>運営: 石川県立大学 生物資源環境学部 藤原洋一<br>
+問い合わせ: <a href="mailto:yfuji@ishikawa-pu.ac.jp">yfuji@ishikawa-pu.ac.jp</a></p>
+
+<h2 id="license">ソースコードとライセンス</h2>
+<p>このサイトのプログラムは <a href="https://github.com/yoichifujihara/pond-viewer-v1.9-q">GitHub</a> で公開しています。自作の部分は <a href="https://github.com/yoichifujihara/pond-viewer-v1.9-q/blob/main/LICENSE">MIT No Attribution（MIT-0）ライセンス</a>です。どなたでも自由にダウンロードして、使ったり、直したり、配ったりできます。著作権表示も要りません。</p>
+<p>使っていただいた場合は、次のように引用していただけるとありがたいです（お願いであり、条件ではありません）。</p>
+<p class="cite">藤原洋一（2026）：ため池防災Webビューア，https://yoichifujihara.github.io/pond-viewer-v1.9-q/</p>
+<p>同梱しているライブラリ（MapLibre GL JS・maplibre-contour は BSD-3-Clause、Noto Sans は SIL Open Font License 1.1）と、地図・写真・標高・ため池の諸元は、それぞれの提供元の条件に従います。</p>
+</main>
+<footer>
+  <a href="./">地図を開く</a> ・ ため池防災Webビューア（石川県立大学 生物資源環境学部 藤原洋一）
+</footer>
+</body>
+</html>
