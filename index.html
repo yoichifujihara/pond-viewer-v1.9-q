@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.15-q (APP_BUILD)。
+<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.16-q (APP_BUILD)。
      公開先は pond-viewer-v1.9-q のまま (URL は変えない運用)。 -->
-<meta name="pondatlas-build" content="v1.9.15-q">
+<meta name="pondatlas-build" content="v1.9.16-q">
 <title>ため池防災Webビューア | v1.9-q</title>
 <!-- v1.9.13-q: 説明文・canonical・共有カード (OGP / X)・構造化データ。題名は報文に合わせて変えない。
      説明文と構造化データには about.html の本文に書いたことだけを書く (評価・レビューは書かない)。
@@ -523,8 +523,18 @@ body { display:flex; flex-direction:column; }
 #statusbar .src { margin-left:auto; color:#b9c7d6; font-size:11.5px; white-space:normal;
   min-width:0; text-align:right; }
 /* v1.9.14-q: PC は短くした全文を常に出す。幅 600px 以下は提供者名の 1 行 (#creditsBtn) にし、押すと全文 */
-#creditsBtn { display:none; background:none; border:0; color:#b9c7d6; font:inherit; padding:0; cursor:pointer;
+#creditsBtn, #creditsMore { display:none; background:none; border:0; color:#b9c7d6; font:inherit; padding:0; cursor:pointer;
   text-decoration:underline dotted; }
+/* v1.9.16-q: PC (幅 601px 以上) も出典を 1 行に収め、入らないときだけ末尾を … にして「全文 ▸」を出す (利用者の判断 2026-12-10)。
+ * 長くなるのは能登全域の縮尺 (z9 未満) の世界衛星モザイク画像の出典。文面は地理院の指定なので変えず、見せ方だけ畳む。 */
+@media (min-width: 601px) {
+  #statusbar .src { flex:1 1 0; display:flex; justify-content:flex-end; align-items:baseline; gap:0 6px; }
+  #statusbar .src .lbl { flex:none; }
+  #statusbar #s-credits { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #statusbar.cred-long #creditsMore, #statusbar.cred-open #creditsMore { display:inline-flex; align-items:center; flex:none; }
+  #statusbar.cred-open .src { flex-basis:100%; }
+  #statusbar.cred-open #s-credits { white-space:normal; text-align:right; }
+}
 @media (max-width: 600px) {
   #creditsBtn { display:inline-flex; align-items:center; }
   #statusbar .src .lbl, #statusbar #s-credits { display:none; }
@@ -532,8 +542,15 @@ body { display:flex; flex-direction:column; }
   #statusbar.cred-open #s-credits { display:block; padding-bottom:4px; }
 }
 
+/* v1.9.16-q: 吹き出しを測線の標高ラベル (.overlay, z-index:4) とスワイプの境界 (5) より上に。
+ * .map・.pane は z-index を持たない (重なりの層を作らない) ので、これで #wrap の層の中で上に出る。
+ * #mapL・#mapR に z-index を付けると測線ごと地図の下に隠れるので付けない。 */
+.maplibregl-popup { z-index:6; }
 .maplibregl-popup-content { font-family:inherit; font-size:12px; padding:7px 11px; }
 .maplibregl-popup-content b { font-size:15px; }
+/* v1.9.16-q: 閉じる × が値にくっついて「15.00 m×」に見えていた。右に × の分の余白を取る */
+.maplibregl-popup-content { padding-right:32px; }
+.maplibregl-popup-close-button { width:24px; height:24px; font-size:18px; line-height:1; }
 
 #nodata { position:absolute; z-index:50; left:50%; top:50%; transform:translate(-50%,-50%);
   background:rgba(120,20,20,0.94); color:#fff; padding:16px 22px; border-radius:8px;
@@ -805,7 +822,8 @@ body.vm-single.show-r #paneR .cgap.show { display:flex; }
   .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button { width:44px; height:44px;
     background-position:center; background-repeat:no-repeat; background-size:24px 24px; border-radius:22px; }
   .maplibregl-ctrl-scale { font-size:14px; }
-  .maplibregl-popup-content { font-size:14px; }
+  .maplibregl-popup-content { font-size:14px; padding-right:50px; }
+  .maplibregl-popup-close-button { width:44px; height:44px; font-size:22px; }   /* v1.9.16-q: 押す所 44px */
 
   .bright-chip { min-height:44px; font-size:14px; padding:0 14px; }
   .bright-pop { width:260px; font-size:14px; }
@@ -836,6 +854,7 @@ body.vm-single.show-r #paneR .cgap.show { display:flex; }
   #statusbar #aboutLink { display:inline-flex; align-items:center; min-height:44px; font-size:14px; }
   #statusbar .src, #statusbar #s-credits { font-size:11.5px; }
   #statusbar #creditsBtn { min-height:44px; font-size:14px; }   /* v1.9.14-q */
+  #statusbar #creditsMore { min-height:44px; font-size:14px; }  /* v1.9.16-q: 横持ち・タブレットの「全文 ▸」 */
 
   #sharePanel, #filterPanel { font-size:14px; }
   #sharePanel button, #filterPanel button, #filterPanel select, #filterPanel input,
@@ -878,7 +897,8 @@ body.vm-single.show-r #paneR .cgap.show { display:flex; }
   #panel-wl { padding:2px 12px 6px; }
   #statusbar { gap:0 10px; padding:3px 8px; }
   #statusbar .hint { padding:0 12px; }
-  #statusbar #s-ds, #creditsBtn .p { display:none; }
+  /* v1.9.16-q: 座標も隠す (指で押すと mousemove が出て座標が入り、帯が 2 段に戻っていた) */
+  #statusbar #s-ds, #creditsBtn .p, #statusbar #cursorPos { display:none; }
   #statusbar #creditsBtn { min-width:44px; justify-content:center; }
 }
 
@@ -910,7 +930,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 <body>
 
 <div id="topbar">
-  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.15-q">GitHub Pages 試験運用版 v1.9-q</span></span>
+  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.16-q">GitHub Pages 試験運用版 v1.9-q</span></span>
   <!-- v1.9.4-q: 機能ごとに枠でまとめた。見出しは案内カード (#intro) の
        「探す / 見比べる / 見やすくする」と同じ。中の要素の ID と動作は変えていない。 -->
   <!-- v1.9.10-q: 4 つの枠を #tbMenu にまとめた。入りきらないときは「メニュー」から開くパネルになる -->
@@ -1093,7 +1113,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
   <span id="cursorPos"></span>
   <!-- v1.9.14-q: 出典は短くした全文。幅 600px 以下では提供者名の 1 行に畳み、押すと全文 (#creditsBtn) -->
   <span class="src"><button type="button" id="creditsBtn" aria-expanded="false" aria-controls="s-credits"
-        title="出典の全文を開く">出典<span class="p">: <span id="s-prov">国土地理院・林野庁・農林水産省</span></span> <span class="arr">▸</span></button><span class="lbl">出典: </span><span id="s-credits">地理院タイル / 林野庁 能登地域2024 標高 (PDL1.0) を加工 / 農林水産省「農業用ため池一覧」を加工</span></span>
+        title="出典の全文を開く">出典<span class="p">: <span id="s-prov">国土地理院・林野庁・農林水産省</span></span> <span class="arr">▸</span></button><span class="lbl">出典: </span><span id="s-credits">地理院タイル / 林野庁 能登地域2024 標高 (PDL1.0) を加工 / 農林水産省「農業用ため池一覧」を加工</span><button type="button" id="creditsMore" aria-expanded="false" aria-controls="s-credits" title="出典の全文を開く">全文 ▸</button></span>
 </div>
 
 <div id="introBack" role="dialog" aria-modal="true" aria-labelledby="introTitle">
@@ -1248,7 +1268,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 "use strict";
 const T0 = performance.now();
 // 内部の開発版と、画面に出す公開版。公開表記は据え置く運用 (v1.9.2-q 指示 2 節)。
-const APP_BUILD = "v1.9.15-q";
+const APP_BUILD = "v1.9.16-q";
 const APP_PUBLIC_VERSION = "v1.9-q";
 console.log("[v1.6] build " + APP_BUILD + " (公開表記 " + APP_PUBLIC_VERSION + ")");
 
@@ -2061,6 +2081,14 @@ const CONTOUR_TILE_URL = contourUrl(DS_KEY);
  *  thresholds 表は「そのズーム以下で最大のキー」が使われる規則なので、それを引く。
  *  v1.6 では PMTiles の feature 自身が interval 属性を持っていたが (0.5 か 1 の
  *  固定値)、動的等高線は持たない。ズームで変わるので表から引き直す。 */
+/** v1.9.16-q: 等高線を押したときの吹き出しの文。「水位(目安): 12.50 m / 計曲線 (2.5 m 間隔)」。
+ *  英語の interval と、開発用の「クリックからの距離 … px」は画面から外した (距離は console に出している)。 */
+function wlPopupHtml(p, zoom) {
+  const idx = isIndexOf(p);
+  return "<b>" + WL_LABEL + ": " + fmtElev(p.elev) + " m</b><br>" +
+         (idx ? "計曲線" : "主曲線") + " (" + contourIntervals(zoom)[idx ? 1 : 0] + " m 間隔)";
+}
+
 function contourIntervals(z) {
   const th = DATASETS[DS_KEY].thresholds;
   const keys = Object.keys(th).map(Number).sort((a, b) => a - b);
@@ -2386,6 +2414,7 @@ function syncCredits() {
     $("s-credits").textContent = parts.join(" | ");
     $("s-prov").textContent = creditProviders(parts);
   }
+  fitCredits();                                     // v1.9.16-q
 }
 /* v1.9.14-q: 畳んだ 1 行に出す提供者名。組み込みの出典 (共通・背景) は名前が決まっている。
  * それ以外 (利用者が足した外部タイルの出典) は 3 者の名前を含まなければ「ほか」を付ける。 */
@@ -2419,8 +2448,25 @@ function setCreditsOpen(open) {
   $("creditsBtn").setAttribute("aria-expanded", open ? "true" : "false");
   $("creditsBtn").title = open ? "出典を畳む" : "出典の全文を開く";
   $("creditsBtn").querySelector(".arr").textContent = open ? "▾" : "▸";
+  // v1.9.16-q: PC の「全文 ▸ / 畳む ▾」
+  $("creditsMore").setAttribute("aria-expanded", open ? "true" : "false");
+  $("creditsMore").title = open ? "出典を畳む" : "出典の全文を開く";
+  $("creditsMore").textContent = open ? "畳む ▾" : "全文 ▸";
+  if (!open) fitCredits();
 }
 $("creditsBtn").onclick = () => setCreditsOpen(!$("statusbar").classList.contains("cred-open"));
+$("creditsMore").onclick = () => setCreditsOpen(!$("statusbar").classList.contains("cred-open"));
+/* v1.9.16-q: PC で出典が 1 行に入らないときだけ「全文 ▸」を出す (cred-long)。開いている間は測らない。
+ * 畳んだ 1 行は nowrap + ellipsis なので、scrollWidth > clientWidth で入らないと分かる。 */
+function fitCredits() {
+  const sb = $("statusbar"), el = $("s-credits");
+  if (sb.classList.contains("cred-open")) return;
+  if (NARROW_MQ.matches) { sb.classList.remove("cred-long"); return; }
+  sb.classList.remove("cred-long");                  // ボタンを消した状態で測る (ボタンの分だけ狭くならないように)
+  const long = el.scrollWidth > el.clientWidth + 1;
+  sb.classList.toggle("cred-long", long);
+}
+window.addEventListener("resize", fitCredits);
 for (const m of MAPS) {
   const el = m.getContainer().querySelector(".maplibregl-ctrl-attrib-inner");
   if (el && window.MutationObserver) {
@@ -3129,10 +3175,7 @@ function bindClick(pane) {
     if (popup) popup.remove();
     popup = new maplibregl.Popup({ closeButton: true, maxWidth: "240px" })
       .setLngLat(e.lngLat)
-      .setHTML("<b>" + WL_LABEL + ": " + fmtElev(p.elev) + " m</b><br>" +
-               (isIndexOf(p) ? "計曲線" : "主曲線") + " / interval "
-                 + contourIntervals(map.getZoom())[isIndexOf(p) ? 1 : 0] + " m<br>" +
-               "クリックからの距離 " + hit.dist.toFixed(1) + " px")
+      .setHTML(wlPopupHtml(p, map.getZoom()))
       .addTo(map);
   });
 
@@ -4721,7 +4764,15 @@ if (mapR && (Q.get("view") === "single" || Q.get("view") === "swipe")) {
 }
 /* v1.9.10-q: 幅 600px 以下は 1 画面 (見せるのは左 = 最新の写真)。広くなったら、自動で 1 画面にした場合だけ 2 画面へ戻す。 */
 let wasNarrow = NARROW_MQ.matches;
+let wasSingle = SINGLE_MQ.matches;                  // v1.9.16-q
 function applyNarrow() {
+  // v1.9.16-q: 窓を狭めて 1 画面の幅・高さになったら明るさのパネルも畳む (起動時の restoreBrightMinimized と同じ。
+  // 次回のための記録は書き換えない)。PC の幅で開いてから狭めると、開いたまま地図の 1/4 を覆っていた
+  if (SINGLE_MQ.matches && !wasSingle) for (const S of ["L", "R"]) {
+    $("bright" + S).classList.remove("open");
+    $("brightChip" + S).setAttribute("aria-expanded", "false");
+  }
+  wasSingle = SINGLE_MQ.matches;
   // v1.9.15-q: 窓を幅 600px 以下へ狭めたら諸元をたたむ (スマホで開いたときと同じ。地図とスワイプの札の場所を残す)
   if (NARROW_MQ.matches && !wasNarrow) setSheetOpen(false);
   wasNarrow = NARROW_MQ.matches;
@@ -4735,6 +4786,7 @@ function applyNarrow() {
   }
   fitTopbar();
   updateSheetHeight();
+  fitCredits();                                     // v1.9.16-q
 }
 NARROW_MQ.addEventListener("change", applyNarrow);
 SINGLE_MQ.addEventListener("change", applyNarrow);
