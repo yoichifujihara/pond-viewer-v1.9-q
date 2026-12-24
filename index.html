@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.18-q (APP_BUILD)。
+<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.19-q (APP_BUILD)。
      公開先は pond-viewer-v1.9-q のまま (URL は変えない運用)。 -->
-<meta name="pondatlas-build" content="v1.9.18-q">
+<meta name="pondatlas-build" content="v1.9.19-q">
 <title>ため池防災Webビューア | v1.9-q</title>
 <!-- v1.9.13-q: 説明文・canonical・共有カード (OGP / X)・構造化データ。題名は報文に合わせて変えない。
      説明文と構造化データには about.html の本文に書いたことだけを書く (評価・レビューは書かない)。
      恒久 URL へ移すときは canonical・og:url・og:image・JSON-LD の url を書き換える。 -->
-<meta name="description" content="令和6年能登半島地震の被災地域、石川県能登の農業用ため池1,507池について、平時の最新の写真と災害時の緊急撮影を見比べ、林野庁の0.5m標高データから描いた等高線で水位の目安を読み取れるWeb地図です。">
+<meta name="description" content="令和6年能登半島地震の被災地域、石川県能登の農業用ため池1,534池について、平時の最新の写真と災害時の緊急撮影を見比べ、林野庁の0.5m標高データから描いた等高線で水位の目安を読み取れるWeb地図です。">
 <link rel="canonical" href="https://yoichifujihara.github.io/pond-viewer-v1.9-q/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ため池防災Webビューア">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:title" content="ため池防災Webビューア">
-<meta property="og:description" content="令和6年能登半島地震の被災地域、石川県能登の農業用ため池1,507池について、平時の最新の写真と災害時の緊急撮影を見比べ、林野庁の0.5m標高データから描いた等高線で水位の目安を読み取れるWeb地図です。">
+<meta property="og:description" content="令和6年能登半島地震の被災地域、石川県能登の農業用ため池1,534池について、平時の最新の写真と災害時の緊急撮影を見比べ、林野庁の0.5m標高データから描いた等高線で水位の目安を読み取れるWeb地図です。">
 <meta property="og:url" content="https://yoichifujihara.github.io/pond-viewer-v1.9-q/">
 <meta property="og:image" content="https://yoichifujihara.github.io/pond-viewer-v1.9-q/ogp.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -30,7 +30,7 @@
   "@type": "WebApplication",
   "name": "ため池防災Webビューア",
   "url": "https://yoichifujihara.github.io/pond-viewer-v1.9-q/",
-  "description": "令和6年能登半島地震の被災地域、石川県能登の農業用ため池1,507池について、平時の最新の写真と災害時の緊急撮影を見比べ、林野庁の0.5m標高データから描いた等高線で水位の目安を読み取れるWeb地図です。",
+  "description": "令和6年能登半島地震の被災地域、石川県能登の農業用ため池1,534池について、平時の最新の写真と災害時の緊急撮影を見比べ、林野庁の0.5m標高データから描いた等高線で水位の目安を読み取れるWeb地図です。",
   "applicationCategory": "ReferenceApplication",
   "operatingSystem": "Web ブラウザ (WebGL)",
   "inLanguage": "ja",
@@ -191,9 +191,9 @@ body { display:flex; flex-direction:column; }
   font:inherit; font-size:12px; padding:2px 6px; border-radius:4px;
   border:1px solid #55697e; background:#2b3a4c; color:#fff; }
 #filterPanel select { flex:1 1 auto; min-width:0; }
-#filterPanel input[type="number"] { width:62px; }
+#filterPanel input[type="number"] { width:78px; }
 #filterPanel button { cursor:pointer; }
-#filterPanel .presets { margin-left:57px; gap:4px; }
+#filterPanel .presets { margin-left:0; justify-content:flex-end; gap:4px; }
 #filterPanel .presets button { font-size:11px; padding:1px 6px; background:rgba(255,255,255,.08);
   border-color:var(--line); }
 #filterPanel .presets button[aria-pressed="true"] { background:var(--accent); color:#0b1620;
@@ -290,6 +290,20 @@ body { display:flex; flex-direction:column; }
   display:flex; flex-wrap:wrap; gap:2px 12px; font-size:11px; }
 #panel-pond .plinks a { pointer-events:auto; color:var(--accent); text-decoration:underline; }
 #panel-pond .plinks a::after { content:" ↗"; }
+/* v1.9.19-q: 同じ地点の池。押せるのはボタンだけ */
+#panel-pond .psame { margin-top:5px; padding-top:4px; border-top:1px solid var(--line);
+  display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; font-size:11px; color:#9fb0c0; }
+#panel-pond .psame[hidden] { display:none; }
+#panel-pond .psame button { pointer-events:auto; font:inherit; padding:1px 7px; border-radius:4px; cursor:pointer;
+  border:1px solid var(--line); background:rgba(255,255,255,.08); color:var(--accent); }
+/* v1.9.19-q: 共有リンクの池が今の一覧に無いときの知らせ */
+#linkNote { position:fixed; z-index:30; left:50%; top:104px; transform:translateX(-50%); display:none;
+  align-items:center; gap:10px; width:max-content; max-width:min(460px, calc(100vw - 24px)); box-sizing:border-box;
+  background:var(--panel); color:var(--fg); border:1px solid #fbbf24; border-radius:8px; padding:8px 12px;
+  font-size:14px; line-height:1.5; box-shadow:0 4px 16px rgba(0,0,0,.4); }
+#linkNote.on { display:flex; }
+#linkNote button { flex:0 0 auto; font:inherit; min-height:44px; padding:0 12px; border-radius:4px; cursor:pointer;
+  border:1px solid var(--line); background:rgba(255,255,255,.08); color:var(--fg); }
 /* v1.9.5-q: 前へ / 次へ。押せるのはボタンだけ (行の余白は等高線クリックを通す)。 */
 #panel-pond .pnav { margin-top:5px; padding-top:5px; border-top:1px solid var(--line);
   display:flex; align-items:center; gap:6px; font-size:11px; }
@@ -844,6 +858,8 @@ body.vm-single.show-r #paneR .cgap.show { display:flex; }
   #panel-pond, #panel-wl { font-size:14px; }
   #panel-pond #p-addr, #panel-pond dl, #panel-pond dt, #panel-pond dd { font-size:14px; }
   #panel-pond .plinks { display:flex; flex-wrap:wrap; gap:0 16px; }
+  #panel-pond .psame, #panel-pond .psame button { font-size:14px; }
+  #panel-pond .psame button { min-height:44px; min-width:44px; padding:0 12px; flex:none; white-space:nowrap; }
   #panel-pond .plinks a { display:inline-flex; align-items:center; min-height:44px; font-size:14px; }
   #panel-pond .pnav button { min-height:44px; min-width:88px; font-size:14px; }
   #panel-pond .pnav .pos { font-size:14px; }
@@ -876,7 +892,7 @@ body.vm-single.show-r #paneR .cgap.show { display:flex; }
 @media (max-width: 600px) {
   /* renderPondPanel() が style.display = "block" を書くので !important */
   #infoCol.has-pond #panel-pond { display:grid !important; grid-template-columns:44px minmax(0, 1fr) 44px 44px;
-    grid-template-areas:"prev name next ." "addr addr addr addr" "dl dl dl dl" "links links links links" "pos pos pos pos";
+    grid-template-areas:"prev name next ." "addr addr addr addr" "same same same same" "dl dl dl dl" "links links links links" "pos pos pos pos";
     column-gap:6px; align-items:center; padding:4px 8px 0; }
   #panel-pond .pnav { display:contents; }
   #panel-pond #pPrev { grid-area:prev; }
@@ -889,6 +905,10 @@ body.vm-single.show-r #paneR .cgap.show { display:flex; }
   #panel-pond dl { grid-area:dl; padding:2px 4px 0; border-top:1px solid var(--line);
     grid-template-columns:auto 1fr auto 1fr; column-gap:8px; }
   #panel-pond dl dd:nth-of-type(odd) { padding-right:12px; }
+  /* v1.9.19-q: 5 つ目の「区分」は 1 行を通しで使う (「防災重点農業用ため池」が折り返さないように)。同じ地点の池は横へなぞる */
+  #panel-pond dl dd:nth-of-type(5) { grid-column:2 / -1; padding-right:0; }
+  #panel-pond .psame { grid-area:same; margin:0; padding:0 4px 4px; border-top:0; flex-wrap:nowrap; overflow-x:auto;
+    white-space:nowrap; pointer-events:auto; }
   #panel-pond .plinks { grid-area:links; }
   #panel-pond .pnav .pos { grid-area:pos; text-align:center; padding:2px 0; }
   #infoCol.collapsed #panel-pond .pnav .pos { display:none; }
@@ -934,7 +954,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 <body>
 
 <div id="topbar">
-  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.18-q">GitHub Pages 試験運用版 v1.9-q</span></span>
+  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.19-q">GitHub Pages 試験運用版 v1.9-q</span></span>
   <!-- v1.9.4-q: 機能ごとに枠でまとめた。見出しは案内カード (#intro) の
        「探す / 見比べる / 見やすくする」と同じ。中の要素の ID と動作は変えていない。 -->
   <!-- v1.9.10-q: 4 つの枠を #tbMenu にまとめた。入りきらないときは「メニュー」から開くパネルになる -->
@@ -1014,8 +1034,12 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
         <dt>堤高</dt><dd id="p-dam">-</dd>
         <dt>堤頂長</dt><dd id="p-crest">-</dd>
         <dt>総貯水量</dt><dd id="p-vol">-</dd>
-        <dt>満水面積</dt><dd id="p-area">-</dd>
+        <!-- v1.9.19-q: 県のデータに満水面積は無いので欄をなくし、ため池コードと区分を足した -->
+        <dt>コード</dt><dd id="p-code">-</dd>
+        <dt>区分</dt><dd id="p-kind">-</dd>
       </dl>
+      <!-- v1.9.19-q: 印が重なっている池 (ほぼ同じ地点)。地図では一番上の 1 池しか押せないので、ここで選ぶ -->
+      <div class="psame" id="p-same" hidden></div>
       <div class="plinks" id="p-links"></div>
       <div class="pnav" id="p-nav">
         <button type="button" id="pPrev" title="前の池へ (PageUp)" aria-label="前の池へ">◀<span class="t"> 前へ</span></button>
@@ -1117,14 +1141,14 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
   <span id="cursorPos"></span>
   <!-- v1.9.14-q: 出典は短くした全文。幅 600px 以下では提供者名の 1 行に畳み、押すと全文 (#creditsBtn) -->
   <span class="src"><button type="button" id="creditsBtn" aria-expanded="false" aria-controls="s-credits"
-        title="出典の全文を開く">出典<span class="p">: <span id="s-prov">国土地理院・林野庁・農林水産省</span></span> <span class="arr">▸</span></button><span class="lbl">出典: </span><span id="s-credits">地理院タイル / 林野庁 能登地域2024 標高 (PDL1.0) を加工 / 農林水産省「農業用ため池一覧」を加工</span><button type="button" id="creditsMore" aria-expanded="false" aria-controls="s-credits" title="出典の全文を開く">全文 ▸</button></span>
+        title="出典の全文を開く">出典<span class="p">: <span id="s-prov">国土地理院・林野庁・石川県</span></span> <span class="arr">▸</span></button><span class="lbl">出典: </span><span id="s-credits">地理院タイル / 林野庁 能登地域2024 標高 (PDL1.0) を加工 / 石川県農業基盤課「ため池データベース」(令和8年3月31日時点) を加工</span><button type="button" id="creditsMore" aria-expanded="false" aria-controls="s-credits" title="出典の全文を開く">全文 ▸</button></span>
 </div>
 
 <div id="introBack" role="dialog" aria-modal="true" aria-labelledby="introTitle">
   <div id="intro">
     <h2 id="introTitle">このサイトでできること
       <button type="button" id="introClose" aria-label="閉じる">×</button></h2>
-    <p class="lead">能登のため池 <span id="introN">1,507</span> 池について、平時の最新の写真と、災害時の緊急撮影の写真や地形図を見比べ、等高線から水位を読み取るための地図です。</p>
+    <p class="lead">能登のため池 <span id="introN">1,534</span> 池について、平時の最新の写真と、災害時の緊急撮影の写真や地形図を見比べ、等高線から水位を読み取るための地図です。</p>
     <ol>
       <li><span class="no">1</span><span class="what">探す</span>
         <span class="how">名前で検索 <span class="ui">ため池名で検索</span>。市町や総貯水量で
@@ -1178,14 +1202,14 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
     <select id="fCity" autocomplete="off"><option value="">すべて</option></select></div>
   <div class="row"><span class="cap">総貯水量</span>
     <input id="fVolMin" type="number" min="0" step="any" placeholder="下限" autocomplete="off"
-           aria-label="総貯水量の下限 (千m³)"> 〜
+           aria-label="総貯水量の下限 (m³)"> 〜
     <input id="fVolMax" type="number" min="0" step="any" placeholder="上限" autocomplete="off"
-           aria-label="総貯水量の上限 (千m³)"> 千m³</div>
+           aria-label="総貯水量の上限 (m³)"> m³</div>
   <div class="row presets">
-    <button type="button" data-min="" data-max="1">〜1</button>
-    <button type="button" data-min="1" data-max="10">1〜10</button>
-    <button type="button" data-min="10" data-max="100">10〜100</button>
-    <button type="button" data-min="100" data-max="">100〜</button></div>
+    <button type="button" data-min="" data-max="1000">〜1,000</button>
+    <button type="button" data-min="1000" data-max="10000">1,000〜1万</button>
+    <button type="button" data-min="10000" data-max="100000">1万〜10万</button>
+    <button type="button" data-min="100000" data-max="">10万〜</button></div>
   <div class="cnt" id="fCount">-</div>
   <div class="row acts">
     <button type="button" id="fFit" title="条件に合うため池がすべて入るように地図を動かす">該当範囲へ移動</button>
@@ -1196,6 +1220,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 </div>
 
 <div id="nodata"></div>
+<div id="linkNote" role="status"><span class="msg"></span><button type="button">閉じる</button></div>
 <div id="demwarn">等高線データを取得できません。<span>地図とため池の表示は使えます (詳細は console)</span></div>
 
 <!-- 外部 XYZ タイルの追加 (追加指示 15-23・31-33・45-47・55-56 節) -->
@@ -1272,7 +1297,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 "use strict";
 const T0 = performance.now();
 // 内部の開発版と、画面に出す公開版。公開表記は据え置く運用 (v1.9.2-q 指示 2 節)。
-const APP_BUILD = "v1.9.18-q";
+const APP_BUILD = "v1.9.19-q";
 const APP_PUBLIC_VERSION = "v1.9-q";
 console.log("[v1.6] build " + APP_BUILD + " (公開表記 " + APP_PUBLIC_VERSION + ")");
 
@@ -1913,11 +1938,12 @@ if (!webglAvailable()) {
  * 2. ため池データ — 既存 JSON をそのまま読み、ブラウザ側で GeoJSON にする
  *
  * 元 JSON (noto_ponds.json) の形:
- *   { source, region, count, ponds: [ {name, city, addr, lat, lon,
- *                                      dam_h, crest, vol, area}, ... ] }
- * **一意 ID を持たない**ので、読み込み順に pond_id を振る (元ファイルは変更しない)。
- * 名称は 1,507 件中 1,332 種しかなく、名称+市町+住所でも 1,505 種にしかならない
- * ため、名称や住所を ID 代わりにしてはいけない。
+ *   { source, as_of, region, count, ponds: [ {code, name, kana, city, addr, lat, lon,
+ *                                             dam_h, crest, vol, juten, prev?}, ... ] }
+ * v1.9.19-q: 石川県のため池データ (能登の 10 市町) に替えた。code = ため池コード (9 桁・重なりなし)、
+ * vol = 総貯水量 [m³]、juten = 防災重点農業用ため池か、prev = 前のデータでの座標 (位置が 2 m 以上動いた池だけ)。
+ * pond_id は読み込み順の番号 (画面の中だけで使う)。外へ出すとき (共有リンク) は code を使う。
+ * 同じ名前の池が多いので、名称や住所を ID 代わりにしてはいけない。
  * ========================================================================== */
 
 const PONDS = [];                 // 有効座標のため池だけ (pond_id 付き)
@@ -1940,11 +1966,28 @@ function normalizePond(raw, id) {
     city: String(raw.city ?? "").trim(),
     addr: String(raw.addr ?? "").trim(),
     lat: lat, lon: lon,
-    dam_h: isNum(raw.dam_h) ? raw.dam_h : null,
-    crest: isNum(raw.crest) ? raw.crest : null,
-    vol:   isNum(raw.vol)   ? raw.vol   : null,
-    area:  isNum(raw.area)  ? raw.area  : null,
+    code: /^\d{9}$/.test(raw.code) ? raw.code : "",
+    // 1 つの欄に 2 つの値がある池 (「2.0／1.5」) は文字のまま出す
+    dam_h: numOrText(raw.dam_h),
+    crest: numOrText(raw.crest),
+    vol:   isNum(raw.vol) ? raw.vol : null,
+    juten: typeof raw.juten === "boolean" ? raw.juten : null,
+    prev:  Array.isArray(raw.prev) && raw.prev.length === 2 && raw.prev.every(isNum) ? raw.prev : null,
   };
+}
+const numOrText = (v) => isNum(v) || (typeof v === "string" && /^[\d.]+(／[\d.]+)+$/.test(v)) ? v : null;
+
+/** 2 点の距離 [m]。近い所どうしを比べるだけなので平面で足りる。 */
+function distM(lat1, lon1, lat2, lon2) {
+  const kx = 111320 * Math.cos((lat1 + lat2) / 2 * Math.PI / 180);
+  return Math.hypot((lat1 - lat2) * 111000, (lon1 - lon2) * kx);
+}
+/** v1.9.19-q: その池と印が重なる池 (2 m 以内)。自分は含まない。
+ *  1 m だと、1 m ずつずれて並ぶ下山町の 10 池で、選んだ池によって一覧が変わる。2〜5 m ならどの池からも同じ。 */
+const SAME_SPOT_M = 2;
+function sameSpotPonds(p) {
+  return PONDS.filter((q) => q !== p && Math.abs(q.lat - p.lat) < 0.0001
+                             && distM(p.lat, p.lon, q.lat, q.lon) <= SAME_SPOT_M);
 }
 
 function buildPondData(json) {
@@ -2124,12 +2167,12 @@ function contourFilter(isIndexLayer) {
 /* 共通の出典。等高線とため池の source に付けるので、背景が何でも (なし・外部でも) 必ず出る。
  * v1.9.7-q: 背景ごとの出典 (BASEMAPS の attrib) は背景の source に分けた。表示中の背景の分だけが足される。
  * 地理院タイルは「国土地理院」等の表記と地理院タイル一覧ページへのリンクが要る (一覧の「ご利用について」)。
- * ため池一覧は提供者と加工した旨を書く (時点は県の新しいデータに替えるときに入れる)。 */
+ * ため池一覧は提供者・時点・加工した旨を書く (v1.9.19-q で農林水産省の一覧から石川県のデータに替えた)。 */
 // v1.9.14-q: 短くした (利用者の判断 2026-12-09)。maplibre-contour (BSD-3-Clause) は画面への表示の義務が無いので、
 // 説明のページ (about.html)・README・vendor の LICENSE に書く。DEM は PDL1.0 の出所と加工した旨は残す。
 const ATTRIB =
   '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>' +
-  ' / 林野庁 能登地域2024 標高 (PDL1.0) を加工 / 農林水産省「農業用ため池一覧」を加工';
+  ' / 林野庁 能登地域2024 標高 (PDL1.0) を加工 / 石川県農業基盤課「ため池データベース」(令和8年3月31日時点) を加工';
 
 /** 選択水位 v の等高線だけを通す filter (v1.5 と同じ。feature-state は使わない)。 */
 function selectedContourFilter(v) {
@@ -2427,14 +2470,14 @@ function syncCredits() {
 }
 /* v1.9.14-q: 畳んだ 1 行に出す提供者名。組み込みの出典 (共通・背景) は名前が決まっている。
  * それ以外 (利用者が足した外部タイルの出典) は 3 者の名前を含まなければ「ほか」を付ける。 */
-const CREDIT_NAMES = ["国土地理院", "林野庁", "農林水産省"];
+const CREDIT_NAMES = ["国土地理院", "林野庁", "石川県"];
 let builtinCredits = null;
 function creditProviders(parts) {
   if (!builtinCredits) {
     builtinCredits = new Map();
     const tmp = document.createElement("div");
     tmp.innerHTML = ATTRIB;
-    builtinCredits.set(tmp.textContent.trim(), ["国土地理院", "林野庁", "農林水産省"]);
+    builtinCredits.set(tmp.textContent.trim(), ["国土地理院", "林野庁", "石川県"]);
     for (const b of Object.values(BASEMAPS)) {
       for (const a of [b.attrib, ...(b.parts || []).map(p => p.attrib)]) {
         if (a) builtinCredits.set(a.trim(), [a.indexOf("林野庁") >= 0 ? "林野庁" : "国土地理院"]);
@@ -2570,15 +2613,37 @@ function renderPondPanel() {
   el.style.display = "block";
   $("p-name").textContent = p.name;
   $("p-addr").textContent = (p.city + " " + p.addr).trim() || "-";
-  // 単位は v1.1 Leaflet 版のポップアップと同じにしてある
-  $("p-dam").textContent   = fmtVal(p.dam_h, " m", 1);
-  $("p-crest").textContent = fmtVal(p.crest, " m", 0);
-  $("p-vol").textContent   = fmtVal(p.vol, " 千m³", 1);
-  $("p-area").textContent  = fmtVal(p.area, " km²", 4);
+  // v1.9.19-q: 数字は県のデータのまま (丸めない)。総貯水量は m³
+  $("p-dam").textContent   = fmtVal(p.dam_h, " m");
+  $("p-crest").textContent = fmtVal(p.crest, " m");
+  $("p-vol").textContent   = fmtVol(p.vol);
+  $("p-code").textContent  = p.code || "-";
+  $("p-kind").textContent  = p.juten === null ? "-" : (p.juten ? "防災重点農業用ため池" : "その他のため池");
+  renderSameSpot(p);
   renderPondLinks(p);
   renderPondNav();
   $("s-pond").textContent = p.name + (p.city ? " (" + p.city + ")" : "");
   renderWaterCard();
+}
+
+/** 総貯水量。県のデータと同じ m³ で、3 桁ごとに区切る。 */
+const fmtVol = (v) => (v === null || v === undefined) ? "-" : v.toLocaleString("ja-JP") + " m³";
+
+/** v1.9.19-q: 印が重なっている池を、諸元のボタンで選べるようにする。名前は textContent で入れる。 */
+function renderSameSpot(p) {
+  const box = $("p-same"), list = sameSpotPonds(p);
+  box.replaceChildren();
+  box.hidden = !list.length;
+  if (!list.length) return;
+  box.append("同じ地点にほか " + list.length + " 池:");
+  for (const q of list) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = q.name;
+    b.title = q.name + " (" + q.code + ") を選ぶ";
+    b.onclick = () => selectPond(q, { move: false, method: "map" });
+    box.appendChild(b);
+  }
 }
 
 /** v1.9.3-q: 外部リンクを作り直す。innerHTML は使わない (AGENTS §8)。 */
@@ -2711,7 +2776,7 @@ function renderResults(term) {
       '<span class="nm">' + esc(p.name) + '</span>' +
       '<div class="sub">' + esc((p.city + " " + p.addr).trim() || "住所不明")
         // 絞り込み中は判断材料の総貯水量も添える
-        + (filterActive() ? ' <span class="vol">' + esc(fmtVal(p.vol, " 千m³", 1)) + '</span>' : '')
+        + (filterActive() ? ' <span class="vol">' + esc(fmtVol(p.vol)) + '</span>' : '')
         + '</div>' +
     '</div>').join("");
   if (total > hits.length) {
@@ -2752,8 +2817,8 @@ document.addEventListener("click", (e) => {
  * 地図へは ponds source に「条件に合う池だけの FeatureCollection」を setData する
  * (クラスタも条件に合う池だけで数え直される)。選択中の池は条件から外れても
  * 地図に残す (強調が消えて見失わないように)。
- * 総貯水量は「下限以上・上限未満」(千m³)。値が無い池は、総貯水量の条件を
- * 入れたときだけ外す (いまのデータは 1,507 池すべてに値がある)。
+ * 総貯水量は「下限以上・上限未満」(m³。v1.9.18-q までは千m³)。値が無い池 (いまのデータで 20 池) は、
+ * 総貯水量の条件を入れたときだけ外す。
  * 条件は保存しない (読み直すと解除される)。
  * -------------------------------------------------------------------------- */
 const pondFilter = { city: "", volMin: null, volMax: null };
@@ -3917,7 +3982,7 @@ document.addEventListener("keydown", (e) => {
   });
 })();
 // v1.9.5-q: 共有リンク (?pond= 付き) で開いたときは出さない。見せたい画面が隠れるため
-if (Q.get("intro") === "1" || (Q.get("intro") !== "0" && !Q.has("pond") && !introHidden())) openIntro();
+if (Q.get("intro") === "1" || (Q.get("intro") !== "0" && !Q.has("pond") && !Q.has("code") && !introHidden())) openIntro();
 window.__intro = { open: openIntro, close: closeIntro, hidden: introHidden, key: INTRO_KEY };
 
 /* --------------------------------------------------------------------------
@@ -4109,8 +4174,9 @@ window.__ga = { pageLocation: gaPageLocation, referrer: gaReferrer, bucket: gaBu
  *
  * いまの画面の状態を URL の query に載せる。既定値と同じものは載せない。
  * 地図の位置は MapLibre が書いている hash (#zoom/lat/lng) をそのまま使う。
- *   pond=<lat>,<lon>   選んだ池 (6 桁)。★ pond_id は並び順なので載せない
+ *   code=<9 桁>        選んだ池のため池コード (v1.9.19-q から)。★ pond_id は並び順なので載せない
  *                      (ため池一覧を更新すると別の池を指してしまう)
+ *   pond=<lat>,<lon>   v1.9.18-q までに配ったリンク。作るのはやめたが、受け取りは続ける (findPondByCoord)
  *   wl=<m>             読んだ水位
  *   l= / r=            左右の背景 (BASEMAPS のキーだけ。外部タイルは載せない)
  *   view= / swipe=     1画面・スワイプ (v1.9.2-q からある入口をそのまま使う)
@@ -4129,7 +4195,7 @@ function shareState() {
   const out = [];                                    // [key, value] の並び。順番を固定する
   let customDropped = false;
   if (hasKey(DATASETS, Q.get("dataset"))) out.push(["dataset", Q.get("dataset")]);
-  if (selectedPond) out.push(["pond", pondCoordKey(selectedPond)]);
+  if (selectedPond) out.push(selectedPond.code ? ["code", selectedPond.code] : ["pond", pondCoordKey(selectedPond)]);
   if (selectedWaterLevel !== null) {
     out.push(["wl", fmtElev(selectedWaterLevel)]);
     // v1.9.9-q: wl の意味は変えない。手動の印と、線を読んだズーム (z18 未満のときだけ) を別の項目で足す
@@ -4167,7 +4233,8 @@ function buildShareText() {
   const lines = ["【ため池防災Webビューア】"];
   if (selectedPond) {
     const where = (selectedPond.city + " " + selectedPond.addr).trim();
-    lines.push("ため池: " + selectedPond.name + (where ? "（" + where + "）" : ""));
+    lines.push("ため池: " + selectedPond.name + (where ? "（" + where + "）" : "")
+               + (selectedPond.code ? " コード " + selectedPond.code : ""));
   }
   if (selectedWaterLevel !== null) {
     lines.push(WL_LABEL + ": " + fmtElev(selectedWaterLevel) + " m" +
@@ -4260,15 +4327,47 @@ function applyShareView() {
   if (ax === "v" || ax === "h" || ax === "none") { axisDir = ax; refreshAxisLabels(); }
   syncControlsToState();
 }
+/** 前に配ったリンク (?pond=座標) の池を探す。前のデータは座標が 5 桁・度分秒の丸めで、今のデータとぴったりは合わない。
+ *  位置が動いた池は、データに持たせた前の座標 (prev) を先に見る。次に 5 m 以内でいちばん近い池。 */
+const OLD_LINK_M = 5;
+function findPondByCoord(lat, lon) {
+  const moved = PONDS.find((p) => p.prev && distM(lat, lon, p.prev[0], p.prev[1]) < 0.5);
+  if (moved) return moved;
+  let best = null, bd = OLD_LINK_M;
+  for (const p of PONDS) {
+    if (Math.abs(p.lat - lat) > 0.0001) continue;
+    const d = distM(lat, lon, p.lat, p.lon);
+    if (d < bd) { best = p; bd = d; }
+  }
+  return best;
+}
+function showLinkNote(text) {
+  const el = $("linkNote");
+  el.querySelector(".msg").textContent = text;
+  el.classList.add("on");
+}
+$("linkNote").querySelector("button").onclick = () => $("linkNote").classList.remove("on");
+
 /** 共有リンクの池と水位の復元。ため池データを地図へ載せたあとに呼ぶ。 */
 function applySharePond() {
+  const code = Q.get("code") || "";
   const m = /^(-?\d{1,3}\.\d{1,8}),(-?\d{1,3}\.\d{1,8})$/.exec(Q.get("pond") || "");
-  if (m) {
-    const key = Number(m[1]).toFixed(6) + "," + Number(m[2]).toFixed(6);
-    const p = PONDS.find((x) => pondCoordKey(x) === key);
-    // 位置の hash が付いていれば地図はもうその場所にある。無ければ池へ寄せる
+  $("linkNote").classList.remove("on");
+  // 位置の hash が付いていれば地図はもうその場所にある。無ければ池へ寄せる
+  if (/^\d{9}$/.test(code)) {
+    const p = PONDS.find((x) => x.code === code);
     if (p) selectPond(p, { move: !HAD_HASH, method: "share" });
-    else console.warn("[v1.6] share: pond に合う池がありません:", key);
+    else showLinkNote("リンクのため池は、いまの一覧にありません。");
+  } else if (m) {
+    const lat = Number(m[1]), lon = Number(m[2]);
+    const p = findPondByCoord(lat, lon);
+    if (p) selectPond(p, { move: !HAD_HASH, method: "share" });
+    else if (pondBounds && lon > pondBounds[0][0] - 0.1 && lon < pondBounds[1][0] + 0.1
+             && lat > pondBounds[0][1] - 0.1 && lat < pondBounds[1][1] + 0.1) {
+      // 能登の中なのに池が無い = データの入れ替えで一覧から外れた池。その場所は開く
+      if (!HAD_HASH) mapL.jumpTo({ center: [lon, lat], zoom: POND_DETAIL_ZOOM });
+      showLinkNote("リンクのため池は、いまの一覧にありません。その場所を表示しています。");
+    } else console.warn("[v1.6] share: pond に合う池がありません:", m[0]);
   }
   const w = Q.get("wl");
   if (w !== null && /^-?\d{1,4}(\.\d{1,3})?$/.test(w)) {
