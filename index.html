@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.19-q (APP_BUILD)。
+<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.20-q (APP_BUILD)。
      公開先は pond-viewer-v1.9-q のまま (URL は変えない運用)。 -->
-<meta name="pondatlas-build" content="v1.9.19-q">
+<meta name="pondatlas-build" content="v1.9.20-q">
 <title>ため池防災Webビューア | v1.9-q</title>
 <!-- v1.9.13-q: 説明文・canonical・共有カード (OGP / X)・構造化データ。題名は報文に合わせて変えない。
      説明文と構造化データには about.html の本文に書いたことだけを書く (評価・レビューは書かない)。
@@ -81,7 +81,7 @@
 :root { --bar:#1e2a38; --fg:#f2f2f2; --panel:rgba(24,26,30,0.88);
         --line:rgba(255,255,255,0.18); --accent:#7dd3fc;
         --sel:#00e5ff;                       /* 選択等高線・測線・カーソル */
-        --pond:#1d4ed8; --pond-sel:#f59e0b;  /* ため池 / 選択ため池 */
+        --pond:#1d4ed8; --pond-juten:#d62728; --pond-sel:#f59e0b;  /* その他のため池 / 防災重点 / 選択ため池 */
         --lbl-fg:#ffffff; --lbl-halo:#000000; }
 * { box-sizing: border-box; }
 html, body { margin:0; height:100%; font-family:"Yu Gothic UI","Meiryo",system-ui,sans-serif; }
@@ -193,6 +193,7 @@ body { display:flex; flex-direction:column; }
 #filterPanel select { flex:1 1 auto; min-width:0; }
 #filterPanel input[type="number"] { width:78px; }
 #filterPanel button { cursor:pointer; }
+#filterPanel .chk { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
 #filterPanel .presets { margin-left:0; justify-content:flex-end; gap:4px; }
 #filterPanel .presets button { font-size:11px; padding:1px 6px; background:rgba(255,255,255,.08);
   border-color:var(--line); }
@@ -290,6 +291,14 @@ body { display:flex; flex-direction:column; }
   display:flex; flex-wrap:wrap; gap:2px 12px; font-size:11px; }
 #panel-pond .plinks a { pointer-events:auto; color:var(--accent); text-decoration:underline; }
 #panel-pond .plinks a::after { content:" ↗"; }
+/* v1.9.20-q: 区分の色の丸と、池を選んでいないときの凡例 (諸元・水位のカードと同じ所。どちらかが出たら消える) */
+#pondLegend i, #p-kind.juten::before, #p-kind.other::before { content:""; display:inline-block; width:8px; height:8px;
+  border-radius:50%; border:1px solid #fff; background:var(--pond); margin-right:5px; vertical-align:0; }
+#pondLegend i.j, #p-kind.juten::before { background:var(--pond-juten); }
+#pondLegend { position:absolute; z-index:5; top:40px; left:8px; pointer-events:none; display:flex; gap:12px;
+  background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:4px 10px; font-size:12px; }
+@media (max-width: 600px), (pointer: coarse), (max-height: 500px) { #pondLegend { top:58px; font-size:14px; } }   /* 左右の切り替えボタン (44px) の下 */
+#infoCol.has-pond ~ #pondLegend, #infoCol:has(#panel-wl.on) ~ #pondLegend { display:none; }
 /* v1.9.19-q: 同じ地点の池。押せるのはボタンだけ */
 #panel-pond .psame { margin-top:5px; padding-top:4px; border-top:1px solid var(--line);
   display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; font-size:11px; color:#9fb0c0; }
@@ -355,7 +364,7 @@ body { display:flex; flex-direction:column; }
  *   で、黒は黒のまま・暗部が倍率で持ち上がり・明部は白へ飽和する。
  *   修正指示によりこちらを正とした。
  *
- *   MapLibre は等高線・ため池・クラスタの数字も同じ canvas に描くので、
+ *   MapLibre は等高線・ため池も同じ canvas に描くので、
  *   それらも明るさの影響を受ける。**第一段階ではこれを許容する**
  *   (修正指示 8・14 節)。分ける必要が出たら canvas を分ける。
  *
@@ -806,6 +815,8 @@ body.vm-single.show-r #paneR .cgap.show { display:flex; }
   .bright-pop .bnote { font-size:14px; }
   #tileSampleBtn { font-size:14px; min-height:44px; }
   #filterPanel .presets button { min-width:44px; min-height:44px; }
+  #filterPanel .chk { min-height:44px; padding-right:12px; }
+  #filterPanel .chk input { width:20px; height:20px; }
   #sharePanel input, #sharePanel textarea, #tileDlg input[type="text"], #tileDlg input[type="number"] {
     min-height:44px; font-size:16px; box-sizing:border-box; }
   #tileDlg details summary { min-height:44px; display:flex; align-items:center; }
@@ -954,20 +965,20 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 <body>
 
 <div id="topbar">
-  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.19-q">GitHub Pages 試験運用版 v1.9-q</span></span>
+  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.20-q">GitHub Pages 試験運用版 v1.9-q</span></span>
   <!-- v1.9.4-q: 機能ごとに枠でまとめた。見出しは案内カード (#intro) の
        「探す / 見比べる / 見やすくする」と同じ。中の要素の ID と動作は変えていない。 -->
   <!-- v1.9.10-q: 4 つの枠を #tbMenu にまとめた。入りきらないときは「メニュー」から開くパネルになる -->
   <div id="tbMenu">
   <div class="tgrp" id="tgSearch" role="group" aria-label="探す" data-cap="探す">
     <span id="searchWrap">
-      <input id="q" type="search" placeholder="ため池名で検索" autocomplete="off">
+      <input id="q" type="search" placeholder="名称・よみ・コード" title="ため池の名称・よみがな・コード・所在地の一部で探せます" aria-label="ため池を名称・よみがな・コード・所在地で検索" autocomplete="off">
       <span id="qCount"></span>
       <div id="results"></div>
     </span>
     <!-- v1.9.2-q: 市町・総貯水量で絞り込む。条件のパネルは #filterPanel -->
     <button id="filterBtn" type="button" aria-pressed="false" aria-expanded="false"
-            title="ため池を市町・総貯水量で絞り込む (地図の表示と検索候補に効く)">絞り込み</button>
+            title="ため池を市町・総貯水量・防災重点で絞り込む (地図の表示と検索候補に効く)">絞り込み</button>
     <button id="homeBtn">全域へ戻る</button>
   </div>
   <!-- ★ autocomplete="off" は必須。付けないと Chrome が再読み込み時に
@@ -1056,6 +1067,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
       <span class="wl-sub" id="wlWarn"></span>
     </div>
     </div>
+    <div id="pondLegend"><span><i class="j"></i>防災重点</span><span><i></i>その他</span></div>
     <div class="bright open" id="brightL">
       <button type="button" class="bright-chip" id="brightChipL" aria-expanded="true"
               title="左画面の明るさ">☀ <span id="brightValL">100</span>%</button>
@@ -1151,8 +1163,8 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
     <p class="lead">能登のため池 <span id="introN">1,534</span> 池について、平時の最新の写真と、災害時の緊急撮影の写真や地形図を見比べ、等高線から水位を読み取るための地図です。</p>
     <ol>
       <li><span class="no">1</span><span class="what">探す</span>
-        <span class="how">名前で検索 <span class="ui">ため池名で検索</span>。市町や総貯水量で
-          <span class="ui">絞り込み</span>。地図の青い丸を押しても選べます。選んだあとは <span class="ui">次へ ▶</span> で順に見られます</span></li>
+        <span class="how">名称・よみがな・ため池コードで検索。市町や総貯水量、防災重点で
+          <span class="ui">絞り込み</span>。地図の丸（赤=防災重点、青=その他）を押しても選べます。選んだあとは <span class="ui">次へ ▶</span> で順に見られます</span></li>
       <li><span class="no">2</span><span class="what">見比べる</span>
         <span class="how">左右 2 画面で同じ場所を表示します。はじめは左が<b>最新の写真</b>、右が災害時の<b>緊急撮影</b>です。背景は <span class="ui">左:</span>
           <span class="ui">右:</span> で選択し、<span class="ui">＋ 外部タイル</span> で地図を追加。<span class="ui">スワイプ</span> で 1 画面に重ねて比較</span></li>
@@ -1210,6 +1222,8 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
     <button type="button" data-min="1000" data-max="10000">1,000〜1万</button>
     <button type="button" data-min="10000" data-max="100000">1万〜10万</button>
     <button type="button" data-min="100000" data-max="">10万〜</button></div>
+  <div class="row"><span class="cap">区分</span>
+    <label class="chk"><input id="fJuten" type="checkbox" autocomplete="off">防災重点のみ</label></div>
   <div class="cnt" id="fCount">-</div>
   <div class="row acts">
     <button type="button" id="fFit" title="条件に合うため池がすべて入るように地図を動かす">該当範囲へ移動</button>
@@ -1297,7 +1311,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 "use strict";
 const T0 = performance.now();
 // 内部の開発版と、画面に出す公開版。公開表記は据え置く運用 (v1.9.2-q 指示 2 節)。
-const APP_BUILD = "v1.9.19-q";
+const APP_BUILD = "v1.9.20-q";
 const APP_PUBLIC_VERSION = "v1.9-q";
 console.log("[v1.6] build " + APP_BUILD + " (公開表記 " + APP_PUBLIC_VERSION + ")");
 
@@ -1661,15 +1675,14 @@ function allBackgroundIds() { return ALL_BM_IDS.concat(customIds()); }
 /** その source が背景ラスタか。取得失敗をアプリ異常にしないための判別に使う。 */
 function isBackgroundSource(id) { return BM_ID_SET.has(id) || !!customById(id); }
 
-// クラスタ件数の文字に要る glyphs。MapLibre 公式のデモ配信を使う。
+// 地図に文字を描くときに要る glyphs。v1.9.20-q でまとまりの丸の数字をやめたので、いまは取りに行かない。
 // ★ 同じホストでも "Open Sans Regular" は 404 で、"Noto Sans Regular" だけが 200。
 //    フォント名を変えるときは必ず実際に取れるか確かめること。
 // v1.9-q: demotiles.maplibre.org は MapLibre の **デモ用**配信で、公開サイトから
-// 常用してよいものではない。クラスタの数字にしか使わないので、ASCII 範囲
+// 常用してよいものではない。当時はまとまりの丸の数字にしか使わなかったので、ASCII 範囲
 // (0-255) の 1 ファイルだけを vendor/ へ同梱して自前で配る。
 // フォントは Noto Sans (SIL Open Font License)。
 const GLYPHS = "./vendor/fonts/{fontstack}/{range}.pbf";
-const GLYPH_FONT = ["Noto Sans Regular"];
 
 // v1.6 の SRC_MINZOOM / SRC_MAXZOOM (PMTiles 側のズーム範囲) は DEM_MAXZOOM に置き換えた。
 const MAP_MAXZOOM = 20;
@@ -1700,8 +1713,11 @@ const CONTOUR_MIN_ZOOM = 16;
 // 動的生成では表示ズームが DEM の分解能を決めるので、v1.6 の 0.5 m 相当の
 // 細かさを出すには z18 (0.47 m/px) が要る (v1.7-q §13.2 の実測)。
 const POND_DETAIL_ZOOM = 18;
-const CLUSTER_MAX_ZOOM = 13;     // これを超えると個別ポイントに分解する
-const CLUSTER_RADIUS = 50;       // クラスタ半径 [px]
+/* v1.9.20-q: まとまりの丸 (クラスタ) をやめ、広域でも 1 池ずつ出す (防災重点の分布を見せる。利用者の判断 2026-12-25)。
+ * 広域では丸を小さく、縁を細くする。等高線の出ないズームでは、押した点の近くのいちばん近い池を選ぶ [px]。 */
+const POND_PICK_PX = 5, POND_PICK_TOUCH_PX = 15;
+const POND_RADIUS = ["interpolate", ["linear"], ["zoom"], 8, 3, 13, 4.5, 16, 6, 20, 8];
+const POND_STROKE = ["interpolate", ["linear"], ["zoom"], 8, 0.5, 13, 1.2];
 const OVERVIEW_PADDING = 40;     // 全域表示の余白 [px]
 const SEARCH_MAX_RESULTS = 50;   // 検索候補の表示上限 (件数自体は全部数える)
 
@@ -1843,8 +1859,6 @@ const BRIGHT_DEFAULT = 100, BRIGHT_MIN = 0, BRIGHT_MAX = 500;
 const clampBright = (b) =>
   Math.max(BRIGHT_MIN, Math.min(BRIGHT_MAX, Math.round(Number(b) || 0)));
 const CONTOUR_ALL_LAYERS = CONTOUR_LAYERS.concat([SELECTED_CONTOUR_LAYER]);
-const CLUSTER_LAYER = "pond-cluster";
-const CLUSTER_COUNT_LAYER = "pond-cluster-count";
 const POND_LAYER = "pond-point";
 const POND_SELECTED_LAYER = "pond-selected";
 
@@ -1967,6 +1981,7 @@ function normalizePond(raw, id) {
     addr: String(raw.addr ?? "").trim(),
     lat: lat, lon: lon,
     code: /^\d{9}$/.test(raw.code) ? raw.code : "",
+    kana: typeof raw.kana === "string" ? raw.kana : "",      // v1.9.20-q: 検索だけに使う
     // 1 つの欄に 2 つの値がある池 (「2.0／1.5」) は文字のまま出す
     dam_h: numOrText(raw.dam_h),
     crest: numOrText(raw.crest),
@@ -2001,8 +2016,10 @@ function buildPondData(json) {
     if (!p) { dropped.push(raw); continue; }
     PONDS.push(p);
     id++;
-    // 検索用の小文字キー。全文検索ライブラリは入れない (単純な部分一致で足りる)
-    p._key = (p.name + " " + p.city + " " + p.addr).toLowerCase();
+    // 検索用にそろえた文字列。全文検索ライブラリは入れない (単純な部分一致で足りる)
+    p._kName = toSearchKey(p.name);
+    p._kKana = toSearchKey(p.kana);
+    p._kPlace = toSearchKey(p.city + " " + p.addr);
     // v1.9.2-q: 絞り込み用の現在の市町名。「輪島市（鳳至郡門前町）」の括弧 (旧町村) と
     // 「羽咋郡」などの郡名を外す -> 「輪島市」「志賀町」。元の city は書き換えない。
     p._muni = p.city.split("（")[0].replace(/^.+?郡/, "").trim() || "(不明)";
@@ -2015,7 +2032,7 @@ function buildPondData(json) {
     features: PONDS.map((p) => ({
       type: "Feature",
       geometry: { type: "Point", coordinates: [p.lon, p.lat] },
-      properties: { pond_id: p.pond_id, name: p.name, city: p.city },
+      properties: { pond_id: p.pond_id, name: p.name, city: p.city, juten: p.juten === true },
     })),
   };
 
@@ -2255,9 +2272,6 @@ function buildStyle(basemapKey) {
       ponds: {
         type: "geojson",
         data: { type: "FeatureCollection", features: [] },
-        cluster: true,
-        clusterMaxZoom: CLUSTER_MAX_ZOOM,
-        clusterRadius: CLUSTER_RADIUS,
         // v1.9.7-q: 等高線が出ないズーム (16 未満) でも共通の出典が必ず出るように、ため池の source にも付ける
         attribution: ATTRIB,
       },
@@ -2311,30 +2325,13 @@ function buildStyle(basemapKey) {
 
       /* --- ため池 (等高線より上。広域ではこれだけが見える) --------------- */
       {
-        id: CLUSTER_LAYER, type: "circle", source: "ponds",
-        filter: ["has", "point_count"],
-        paint: {
-          "circle-color": "#1d4ed8", "circle-opacity": 0.72,
-          "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5,
-          "circle-radius": ["step", ["get", "point_count"], 13, 20, 18, 100, 24, 400, 30],
-        },
-      },
-      {
-        id: CLUSTER_COUNT_LAYER, type: "symbol", source: "ponds",
-        filter: ["has", "point_count"],
-        layout: {
-          "text-field": ["get", "point_count_abbreviated"],
-          "text-font": GLYPH_FONT, "text-size": 12, "text-allow-overlap": true,
-        },
-        paint: { "text-color": "#ffffff" },
-      },
-      {
         id: POND_LAYER, type: "circle", source: "ponds",
-        filter: ["!", ["has", "point_count"]],
+        // v1.9.20-q: 防災重点は赤 (pond-map と同じ色)、その他は青。重なる所では赤を上に描く
+        layout: { "circle-sort-key": ["case", ["get", "juten"], 1, 0] },
         paint: {
-          "circle-color": "#1d4ed8", "circle-opacity": 0.9,
-          "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.2,
-          "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 3, 13, 4.5, 16, 6, 20, 8],
+          "circle-color": ["case", ["get", "juten"], "#d62728", "#1d4ed8"], "circle-opacity": 0.9,
+          "circle-stroke-color": "#ffffff", "circle-stroke-width": POND_STROKE,
+          "circle-radius": POND_RADIUS,
         },
       },
       {
@@ -2344,8 +2341,8 @@ function buildStyle(basemapKey) {
         // 大きくすると池そのものに被って見えにくい (利用者の指摘)。
         paint: {
           "circle-color": "#f59e0b", "circle-opacity": 1.0,
-          "circle-stroke-color": "#7c2d12", "circle-stroke-width": 1.2,
-          "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 3, 13, 4.5, 16, 6, 20, 8],
+          "circle-stroke-color": "#7c2d12", "circle-stroke-width": POND_STROKE,
+          "circle-radius": POND_RADIUS,
         },
       },
     ]),
@@ -2619,6 +2616,7 @@ function renderPondPanel() {
   $("p-vol").textContent   = fmtVol(p.vol);
   $("p-code").textContent  = p.code || "-";
   $("p-kind").textContent  = p.juten === null ? "-" : (p.juten ? "防災重点農業用ため池" : "その他のため池");
+  $("p-kind").className = p.juten === null ? "" : (p.juten ? "juten" : "other");   // 地図の丸と同じ色を付ける
   renderSameSpot(p);
   renderPondLinks(p);
   renderPondNav();
@@ -2729,27 +2727,33 @@ $("homeBtn").onclick = () => clearPondSelection();
  * 5. ため池検索 — 単純な部分一致だけ (全文検索ライブラリは入れない)
  * ========================================================================== */
 
+/** v1.9.20-q: 検索用に文字をそろえる。県全域のため池マップ (pond-map) と同じ決まり:
+ *  全角/半角・大文字/小文字・カタカナ/ひらがな・ヶ/ケ・濁点/半濁点の有無を区別しない。 */
+function toSearchKey(v) {
+  return String(v == null ? "" : v).normalize("NFKC")
+    .replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
+    .replace(/\u3095/g, "\u304b").replace(/\u3096/g, "\u3051")
+    .normalize("NFD").replace(/[\u3099\u309a]/g, "").normalize("NFC").toLowerCase();
+}
 function searchPonds(term) {
-  const q = term.trim().toLowerCase();
+  const q = toSearchKey(term).trim();
   if (!q) {
     // v1.9.2-q: 検索語が空でも絞り込み中なら、条件に合う池を総貯水量の大きい順に出す
     if (!filterActive()) return { hits: [], total: 0 };
     const all = tourList();                  // v1.9.5-q: 「次へ」で送る順番と同じ並び
     return { hits: all.slice(0, SEARCH_MAX_RESULTS), total: all.length };
   }
+  // 名称 → よみがな → コード・所在地 の順に出す。全部集めてから並べ、上位だけを見せる
+  // (先に 50 件で切ると、後ろの方にある名称の一致が漏れる)
   const hits = [];
-  let total = 0;
   for (const p of PONDS) {
-    if (!pondPasses(p)) continue;            // v1.9.2-q: 市町・総貯水量の絞り込み
-    // 名称を最優先。見つからなければ市町・住所も見る (指示 16)
-    const inName = p.name.toLowerCase().indexOf(q) >= 0;
-    if (!inName && p._key.indexOf(q) < 0) continue;
-    total++;
-    if (hits.length < SEARCH_MAX_RESULTS) hits.push({ p, inName });
+    if (!pondPasses(p)) continue;            // v1.9.2-q: 絞り込み
+    const rank = p._kName.indexOf(q) >= 0 ? 0 : p._kKana.indexOf(q) >= 0 ? 1
+      : (p.code.indexOf(q) >= 0 || p._kPlace.indexOf(q) >= 0) ? 2 : 3;
+    if (rank < 3) hits.push({ p, rank });
   }
-  // 名称に当たったものを先に出す
-  hits.sort((a, b) => (b.inName - a.inName) || a.p.name.localeCompare(b.p.name, "ja"));
-  return { hits: hits.map((h) => h.p), total };
+  hits.sort((a, b) => (a.rank - b.rank) || a.p.name.localeCompare(b.p.name, "ja"));
+  return { hits: hits.slice(0, SEARCH_MAX_RESULTS).map((h) => h.p), total: hits.length };
 }
 
 function renderResults(term) {
@@ -2773,8 +2777,8 @@ function renderResults(term) {
   // 同名の池が 81 種あるので、名称だけでは選べない。市町と住所を必ず添える。
   let html = head + hits.map((p) =>
     '<div class="r" data-id="' + p.pond_id + '">' +
-      '<span class="nm">' + esc(p.name) + '</span>' +
-      '<div class="sub">' + esc((p.city + " " + p.addr).trim() || "住所不明")
+      '<span class="nm">' + esc(p.name + (p.juten ? "（防災重点）" : "")) + '</span>' +
+      '<div class="sub">' + esc(((p.city + " " + p.addr).trim() || "住所不明") + (p.code ? "　コード " + p.code : ""))
         // 絞り込み中は判断材料の総貯水量も添える
         + (filterActive() ? ' <span class="vol">' + esc(fmtVol(p.vol)) + '</span>' : '')
         + '</div>' +
@@ -2811,22 +2815,23 @@ document.addEventListener("click", (e) => {
 });
 
 /* --------------------------------------------------------------------------
- * 5-2. 市町・総貯水量による絞り込み (v1.9.2-q)
+ * 5-2. 市町・総貯水量・防災重点による絞り込み (v1.9.2-q。防災重点は v1.9.20-q)
  *
- * 条件は地図上のため池 (クラスタ・個別点) と検索候補の両方に効く。
+ * 条件は地図上のため池 と検索候補の両方に効く。
  * 地図へは ponds source に「条件に合う池だけの FeatureCollection」を setData する
- * (クラスタも条件に合う池だけで数え直される)。選択中の池は条件から外れても
+ * 選択中の池は条件から外れても
  * 地図に残す (強調が消えて見失わないように)。
  * 総貯水量は「下限以上・上限未満」(m³。v1.9.18-q までは千m³)。値が無い池 (いまのデータで 20 池) は、
  * 総貯水量の条件を入れたときだけ外す。
  * 条件は保存しない (読み直すと解除される)。
  * -------------------------------------------------------------------------- */
-const pondFilter = { city: "", volMin: null, volMax: null };
+const pondFilter = { city: "", volMin: null, volMax: null, juten: false };
 function filterActive() {
-  return !!pondFilter.city || pondFilter.volMin !== null || pondFilter.volMax !== null;
+  return !!pondFilter.city || pondFilter.volMin !== null || pondFilter.volMax !== null || pondFilter.juten;
 }
 function pondPasses(p) {
   if (pondFilter.city && p._muni !== pondFilter.city) return false;
+  if (pondFilter.juten && p.juten !== true) return false;
   if (pondFilter.volMin !== null || pondFilter.volMax !== null) {
     if (p.vol === null || p.vol === undefined) return false;
     if (pondFilter.volMin !== null && !(p.vol >= pondFilter.volMin)) return false;
@@ -2873,6 +2878,7 @@ function applyPondFilter() {
   pondFilter.city = $("fCity").value;
   pondFilter.volMin = readNum($("fVolMin"));
   pondFilter.volMax = readNum($("fVolMax"));
+  pondFilter.juten = $("fJuten").checked;
   const n = PONDS.filter(pondPasses).length;
   tourCache = null;                          // v1.9.5-q: 送る順番を作り直す
   renderPondNav();
@@ -2892,7 +2898,7 @@ function applyPondFilter() {
   // 候補が開いているか、検索語があるなら作り直す
   if ($("results").style.display === "block" || $("q").value.trim()) renderResults($("q").value);
   console.log("[v1.6] pond filter: city=" + (pondFilter.city || "-") + " vol=["
-              + (pondFilter.volMin ?? "") + "," + (pondFilter.volMax ?? "") + ") -> " + n + " 池");
+              + (pondFilter.volMin ?? "") + "," + (pondFilter.volMax ?? "") + ") juten=" + pondFilter.juten + " -> " + n + " 池");
 }
 function setFilterOpen(open) {
   const panel = $("filterPanel");
@@ -2910,6 +2916,7 @@ $("filterBtn").onclick = (e) => {
 };
 $("filterPanel").addEventListener("click", (e) => e.stopPropagation());
 $("fCity").onchange = applyPondFilter;
+$("fJuten").onchange = applyPondFilter;
 $("fVolMin").addEventListener("input", applyPondFilter);
 $("fVolMax").addEventListener("input", applyPondFilter);
 for (const b of $("filterPanel").querySelectorAll(".presets button")) {
@@ -2923,6 +2930,7 @@ $("fClear").onclick = () => {
   $("fCity").value = "";
   $("fVolMin").value = "";
   $("fVolMax").value = "";
+  $("fJuten").checked = false;
   applyPondFilter();
 };
 $("fClose").onclick = () => setFilterOpen(false);
@@ -3196,14 +3204,27 @@ function nearestContour(map, pt, tol) {
 /* ==========================================================================
  * 7. クリック — 1 回のクリックで 1 つのことだけ起こす (指示 53)
  *
- *   クラスタ  -> そのクラスタが開くところまでズーム
  *   ため池    -> ため池を選ぶ
  *   等高線    -> 水位を読む
  *
- * 上から順に見て、当たったところで return する。ため池の当たり判定は
- * 描画されている円の大きさそのまま (e.point) なので、等高線の 6px 判定を
- * 横取りするのはマーカーの上だけ。
+ * 上から順に見て、当たったところで return する。等高線の出るズームでは、ため池の
+ * 当たり判定は描画されている円の大きさそのまま (e.point) なので、等高線の 6px 判定を
+ * 横取りするのはマーカーの上だけ。等高線の出ない広域では周りまで見て、いちばん近い池を選ぶ。
  * ========================================================================== */
+
+/** v1.9.20-q: 押した点のため池。込み合う所では、中心がいちばん近い池 (同じ距離なら上に描かれている方)。 */
+function nearestPond(map, pt, touch) {
+  const r = map.getZoom() >= CONTOUR_MIN_ZOOM ? 0 : (touch ? POND_PICK_TOUCH_PX : POND_PICK_PX);
+  const area = r ? [[pt.x - r, pt.y - r], [pt.x + r, pt.y + r]] : pt;
+  let best = null, bd = Infinity;
+  for (const f of map.queryRenderedFeatures(area, { layers: [POND_SELECTED_LAYER, POND_LAYER] })) {
+    const p = PONDS[f.properties.pond_id];
+    if (!p) continue;
+    const c = map.project([p.lon, p.lat]), d = Math.hypot(c.x - pt.x, c.y - pt.y);
+    if (d < bd - 0.01) { best = p; bd = d; }
+  }
+  return best;
+}
 
 function bindClick(pane) {
   const map = pane.map;
@@ -3213,26 +3234,10 @@ function bindClick(pane) {
   map.getCanvasContainer().addEventListener("pointerdown", (ev) => { lastPointer = ev.pointerType || "mouse"; },
                                             { passive: true });
   map.on("click", (e) => {
-    // 1) クラスタ
-    const cl = map.queryRenderedFeatures(e.point, { layers: [CLUSTER_LAYER] });
-    if (cl.length) {
-      const src = map.getSource("ponds");
-      src.getClusterExpansionZoom(cl[0].properties.cluster_id).then((z) => {
-        // 左だけ動かす (右は同期で追従)
-        mapL.easeTo(moveOpts({ center: cl[0].geometry.coordinates, zoom: z,
-                      bearing: 0, pitch: 0, duration: 500 }));
-      }).catch(() => {});
-      return;
-    }
-    // 2) 個別ため池
-    const pf = map.queryRenderedFeatures(e.point,
-      { layers: [POND_SELECTED_LAYER, POND_LAYER] });
-    if (pf.length) {
-      const p = PONDS[pf[0].properties.pond_id];
-      if (p) selectPond(p, { method: "map" });
-      return;
-    }
-    // 3) 等高線 -> 水位 (v1.5 と同じ)
+    // 1) ため池
+    const p0 = nearestPond(map, e.point, lastPointer === "touch");
+    if (p0) { selectPond(p0, { method: "map" }); return; }
+    // 2) 等高線 -> 水位 (v1.5 と同じ)
     const hit = nearestContour(map, e.point,
       lastPointer === "touch" ? CLICK_TOLERANCE_TOUCH_PX : CLICK_TOLERANCE_PX);
     console.log("[v1.6] nearest contour (" + pane.side + "):"
@@ -3253,8 +3258,8 @@ function bindClick(pane) {
       .addTo(map);
   });
 
-  // カーソル形状。ため池・クラスタは「押せる」ことを見せる
-  for (const id of [CLUSTER_LAYER, POND_LAYER, POND_SELECTED_LAYER].concat(CONTOUR_LAYERS)) {
+  // カーソル形状。ため池は「押せる」ことを見せる
+  for (const id of [POND_LAYER, POND_SELECTED_LAYER].concat(CONTOUR_LAYERS)) {
     map.on("mouseenter", id, () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", id, () => { map.getCanvas().style.cursor = ""; });
   }
@@ -4145,7 +4150,7 @@ function gaLoad() {
 })();
 /** ため池の印が初めて地図に出たら、表示の速さを送り、gtag.js を読み込む。loadPonds() から呼ぶ。 */
 function watchPondsVisible() {
-  const layers = [CLUSTER_LAYER, POND_LAYER, POND_SELECTED_LAYER];
+  const layers = [POND_LAYER, POND_SELECTED_LAYER];
   let done = false;
   const fire = (visible) => {
     if (done) return;
