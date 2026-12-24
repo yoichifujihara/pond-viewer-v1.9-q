@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.17-q (APP_BUILD)。
+<!-- 版: 公開画面の表記は v1.9-q、内部の開発版は v1.9.18-q (APP_BUILD)。
      公開先は pond-viewer-v1.9-q のまま (URL は変えない運用)。 -->
-<meta name="pondatlas-build" content="v1.9.17-q">
+<meta name="pondatlas-build" content="v1.9.18-q">
 <title>ため池防災Webビューア | v1.9-q</title>
 <!-- v1.9.13-q: 説明文・canonical・共有カード (OGP / X)・構造化データ。題名は報文に合わせて変えない。
      説明文と構造化データには about.html の本文に書いたことだけを書く (評価・レビューは書かない)。
@@ -659,7 +659,8 @@ body.vm-swipe #swipeBar { display:flex; }
   background:var(--bar); border-left:1px solid rgba(255,255,255,.18); border-bottom:1px solid rgba(255,255,255,.18);
   box-shadow:0 8px 24px rgba(0,0,0,.5); white-space:normal; }
 #topbar.compact.menu-open #tbMenu { display:flex; }
-#topbar.compact .tgrp { height:auto; min-height:35px; flex-wrap:wrap; padding:12px 8px 8px; row-gap:8px; }
+/* v1.9.18-q: 画面が低いとき、枠が縮んで中のボタンが次の枠に重ならないように flex-shrink:0 (入りきらない分はメニューの中を動かす) */
+#topbar.compact .tgrp { height:auto; min-height:35px; flex-shrink:0; flex-wrap:wrap; padding:12px 8px 8px; row-gap:8px; }
 #topbar.compact #q { width:auto; flex:1 1 140px; }
 #topbar.compact label { flex-wrap:wrap; }
 #topbar.compact select { max-width:270px; }
@@ -802,8 +803,11 @@ body.vm-single.show-r #paneR .cgap.show { display:flex; }
   #diag-chip { min-height:44px; padding:0 12px; }
   #results .r .sub, #results .sub { font-size:14px; }
   #topbar { height:52px; }
-  #topbar.compact #tbMenu { top:52px; max-height:calc(100vh - 52px); gap:14px; }
-  #sharePanel, #filterPanel { top:54px; }
+  #topbar.compact #tbMenu { top:52px; max-height:calc(100vh - 52px); max-height:calc(100dvh - 52px); gap:14px; }
+  /* v1.9.18-q: 左の位置は JS が幅 292px・340px のつもりで書き込む。幅いっぱいに広げるこの画面では右へはみ出すので、
+   * 打ち消して右端にそろえる。高い分は中を動かして読む (2 つ目の max-height は dvh を知るブラウザ用) */
+  #sharePanel, #filterPanel { top:54px; left:auto !important; right:4px;
+    max-height:calc(100vh - 58px); max-height:calc(100dvh - 58px); overflow-y:auto; }
   #topbar.compact #menuBtn { min-height:44px; font-size:14px; padding:0 14px; }
   #topbar.compact .tgrp { font-size:14px; }
   #topbar.compact .tgrp button, #topbar.compact .tgrp select, #topbar.compact .tgrp input {
@@ -930,7 +934,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 <body>
 
 <div id="topbar">
-  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.17-q">GitHub Pages 試験運用版 v1.9-q</span></span>
+  <span class="brand"><b>ため池防災Webビューア</b><span class="ver" title="内部版 v1.9.18-q">GitHub Pages 試験運用版 v1.9-q</span></span>
   <!-- v1.9.4-q: 機能ごとに枠でまとめた。見出しは案内カード (#intro) の
        「探す / 見比べる / 見やすくする」と同じ。中の要素の ID と動作は変えていない。 -->
   <!-- v1.9.10-q: 4 つの枠を #tbMenu にまとめた。入りきらないときは「メニュー」から開くパネルになる -->
@@ -1268,7 +1272,7 @@ summary:focus-visible, [tabindex]:focus-visible, #statusbar .hint:focus-visible 
 "use strict";
 const T0 = performance.now();
 // 内部の開発版と、画面に出す公開版。公開表記は据え置く運用 (v1.9.2-q 指示 2 節)。
-const APP_BUILD = "v1.9.17-q";
+const APP_BUILD = "v1.9.18-q";
 const APP_PUBLIC_VERSION = "v1.9-q";
 console.log("[v1.6] build " + APP_BUILD + " (公開表記 " + APP_PUBLIC_VERSION + ")");
 
@@ -1460,10 +1464,13 @@ const BASEMAPS = {
    * 地震の後・奥能登豪雨 (2024-09-21) の前。見出しは利用者の判断で「緊急撮影」(2026-12-08)。
    * v1.9.1-q までと同じく左右どちらでも選べる (選択肢を減らさない)。右の既定。
    * v1.9.17-q: 公式の登録 (G空間情報センター rinya-orthophoto-noto2024) の URL が 2026-12 に変わったので替えた。
-   * 同じ画像。下の地形 3 つ (赤色・CS・陰陽) は、同じ図の公式の移転先が確かめられていないので RINYA のまま。 */
+   * 同じ画像。下の地形 3 つ (赤色・CS・陰陽) は、同じ図の公式の移転先が確かめられていないので RINYA のまま。
+   * v1.9.18-q: 林野庁の 4 つにも撮影範囲を入れた (範囲の外を取りに行かない)。オルソだけは、標高の範囲の北にも
+   * 写真がある (七ツ島・舳倉島) ので、北の端を 37.87 度まで広げる。 */
   rinya_ortho: { kind: "emergency", event: "noto2024eq", label: "林野庁オルソ 2024/3〜5", opt: "林野庁 2024/3〜5",
                  attrib: "林野庁 能登地域2024 オルソ画像（2024年3〜5月撮影）",
-                 parts: [{ id: "", url: "https://rinya-geospatial.com/tiles/orthophoto_17/{z}/{x}/{y}.webp" }] },
+                 parts: [{ id: "", url: "https://rinya-geospatial.com/tiles/orthophoto_17/{z}/{x}/{y}.webp",
+                            bounds: [DEM_BOUNDS[0], DEM_BOUNDS[1], DEM_BOUNDS[2], 37.87] }] },
   /* 地理院の能登地区 (能登全域。2024-04-05〜04-26)。林野庁オルソとほぼ同じ時期。
    * 撮影範囲は金沢・富山県西部まで広いが、bounds は能登の範囲 (DEM_BOUNDS) で切った実測値。 */
   gsi_0405: { kind: "emergency", event: "noto2024eq", label: "地理院 2024/4/5〜4/26", opt: "地理院 2024/4/5〜26", side: "right",
@@ -1491,13 +1498,13 @@ const BASEMAPS = {
   /* --- 地形: 林野庁 能登地域2024 の DEM (地震後の航空レーザ測量) から作った図 --- */
   rinya_rrim:  { kind: "terrain", label: "赤色立体地図(林野庁 2024)", opt: "赤色立体地図(林野庁)",
                  attrib: "林野庁 能登地域2024 赤色立体地図",
-                 parts: [{ id: "", url: RINYA + "rrim_2024/{z}/{x}/{y}.webp" }] },
+                 parts: [{ id: "", url: RINYA + "rrim_2024/{z}/{x}/{y}.webp", bounds: DEM_BOUNDS }] },
   rinya_cs:    { kind: "terrain", label: "CS立体図(林野庁 2024)", opt: "CS立体図(林野庁)",
                  attrib: "林野庁 能登地域2024 CS立体図",
-                 parts: [{ id: "", url: RINYA + "csmap_2024/{z}/{x}/{y}.webp" }] },
+                 parts: [{ id: "", url: RINYA + "csmap_2024/{z}/{x}/{y}.webp", bounds: DEM_BOUNDS }] },
   rinya_inyou: { kind: "terrain", label: "陰陽図(林野庁 2024)", opt: "陰陽図(林野庁)",
                  attrib: "林野庁 能登地域2024 陰陽図",
-                 parts: [{ id: "", url: RINYA + "inyouzu_2024/{z}/{x}/{y}.webp" }] },
+                 parts: [{ id: "", url: RINYA + "inyouzu_2024/{z}/{x}/{y}.webp", bounds: DEM_BOUNDS }] },
 
   /* --- 地図 --- */
   gsi_std:     { kind: "map", label: "標準地図(地理院)",
@@ -3555,16 +3562,35 @@ function rebuildBaseRSelect() {
   sel.value = exists ? keep : BASE_R_DEFAULT;
 }
 
-/** 背景の切り替え。選ばれた背景を構成する layer だけを visible にする。
+/* v1.9.18-q: 1 画面で隠れている側は、背景 (raster) の layer だけを止める (写真を取りに行かない)。
+ * 画面から隠すのは CSS だが、地図としては動き続けていて、見えない写真を読んでいた。
+ * ★ 等高線・池の印の layer には触らない (水位のクリックと測線が壊れる)。
+ * スワイプは左右とも見えるので止めない。選んだ背景のキー (共有リンクの l= r=) は変えない。 */
+function bgPaused(pane) {
+  if (!mapR || viewMode !== "single" || swipeOn) return false;
+  return pane === paneR ? !showR : !!showR;
+}
+/** どちらの背景を出すかを、いまの画面の形に合わせ直す。起動の直後は style を待ってから。 */
+function applyBgPause() {
+  for (const pane of PANES_ARR) {
+    whenSourceReady(pane.map).then(() => {
+      showOnlyBackground(pane, pane === paneR ? rightBaseKey : leftBaseKey);
+    });
+  }
+}
+function showOnlyBackground(pane, key) {
+  const want = new Set(bgPaused(pane) ? [] : bmIdsAny(key));
+  for (const id of allBackgroundIds()) {
+    if (!pane.map.getLayer(id)) continue;
+    pane.map.setLayoutProperty(id, "visibility", want.has(id) ? "visible" : "none");
+  }
+}
+
+/** 背景の切り替え。選ばれた背景を構成する layer だけを visible にする (隠れている側では出さない)。
  *  日付グループは複数 layer をまとめて visible にする (指示 27・33 節)。
  *  ユーザー追加地図 (layer 1 枚) も同じ経路で扱う。 */
 function setBasemap(pane, key) {
-  const map = pane.map;
-  const want = new Set(bmIdsAny(key));
-  for (const id of allBackgroundIds()) {
-    if (!map.getLayer(id)) continue;
-    map.setLayoutProperty(id, "visibility", want.has(id) ? "visible" : "none");
-  }
+  showOnlyBackground(pane, key);
   if (pane === paneR) {
     rightBaseKey = key;
     // 別の地図へ移ったら、前の地図の失敗数は案内の判断材料にしない
@@ -4639,6 +4665,7 @@ var showR = false, autoSingle = false;
 function applyShowSide() {
   const on = !!mapR && showR && viewMode === "single" && !swipeActive();
   document.body.classList.toggle("show-r", on);
+  applyBgPause();               // v1.9.18-q: 隠れる側の写真を止め、見える側を出す
   renderSideSwitch();
 }
 function renderSideSwitch() {
